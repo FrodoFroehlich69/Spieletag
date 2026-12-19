@@ -412,6 +412,17 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .kclast{display:flex;gap:14px;align-items:flex-start;background:#ffffff12;border-radius:14px;padding:12px;min-height:120px}
 .kclast.king{background:#ffc93c33;box-shadow:0 0 0 2px var(--yel)}
 .kclast h3{margin:2px 0 4px;font-size:24px;color:var(--yel)}.kclast p{margin:0}.kclast small{opacity:.8;font-weight:700}
+.kcen{opacity:.75;font-style:italic;font-size:.92em}p.kcen{margin-top:6px!important}
+.adgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,10px);max-width:640px;width:100%;margin:0 auto;padding:clamp(10px,2vw,20px);border-radius:22px;background:radial-gradient(circle at 50% 40%,#2f7a4c,#1c4a30 75%);box-shadow:inset 0 0 0 8px #5a3418,0 12px 30px #0006;--cw:100%}
+.adc{display:grid;place-items:center}.adc .card{width:100%;--cw:clamp(30px,7vw,64px)}
+.adc button{padding:0;margin:0;border:0;background:none;min-height:0;width:100%;cursor:pointer;border-radius:8px;transition:transform .12s}
+.adc button:hover,.adc button:focus-visible{transform:scale(1.08)}
+.adc button .card.back{box-shadow:0 0 0 3px var(--yel),0 3px 6px #0006}
+.adc .dim{width:100%;opacity:.55}.adc .dim .card{box-shadow:none}
+.adc.sel .card,.adc.sel button .card.back{box-shadow:0 0 0 4px #3ad1ff,0 0 18px #3ad1ff;transform:translateY(-4px)}
+.adc.open.ref .card{box-shadow:0 0 0 4px var(--yel),0 0 18px var(--yel)}
+.adask{background:#ffffff12;border-radius:14px;padding:12px}.adask p{margin:0 0 8px}.adask .card.sm{display:inline-block;vertical-align:middle;--cw:32px}
+.adbtn button{font-size:16px}
 .kclog{margin:0;padding-left:18px;font-size:14px;opacity:.75}
 .kcrules summary{cursor:pointer;font-weight:800}.kcrules ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .watch{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--plum,#2b1d3a);color:#fff;padding:14px max(3vw,12px) 40px}
@@ -424,7 +435,7 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .wtop button{background:var(--yel,#ffc93c);color:#2b1d3a;border-color:var(--yel,#ffc93c)}
 .wbody{max-width:1240px;margin:0 auto;pointer-events:none;user-select:none}
 .wbody img.wcv{display:block;max-width:100%;height:auto}
-.wbody.kclive .kcc{pointer-events:auto;cursor:pointer}
+.wbody.kclive .kcc,.wbody.adlive [data-ad]:not([data-ad="back"]):not([data-ad="music"]){pointer-events:auto;cursor:pointer}
 .wwait{max-width:1240px;margin:40px auto;text-align:center;font-size:20px;font-weight:800;opacity:.85}
 .joinbar button{background:#2b1d3a;color:#fff;border-color:#2b1d3a}.joinbar .jx{background:transparent;color:#2b1d3a;border-color:#2b1d3a55;width:44px;padding:0}
 .pkwrap{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:18px;align-items:start}
@@ -2708,6 +2719,7 @@ function gamesBoard() {
   if (mo.on) return monoBoard();
   if (pk.on) return pokerBoard();
   if (kc.on) return kingsBoard();
+  if (ad.on) return aufBoard();
   if (!mg.on) return `<div class="sum"><div><h2>Spiele</h2><p>Kleine Spiele für zwischendurch, direkt hier auf der Seite.</p></div></div>
     <div class="gcat">
       <article class="gc"><canvas class="gthumb" id="pxThumb" width="240" height="240" aria-hidden="true"></canvas>
@@ -2738,7 +2750,12 @@ function gamesBoard() {
         <g fill="#b51f33" stroke="#fff" stroke-width="2"><rect x="18" y="20" width="18" height="25" rx="3" transform="rotate(-25 27 32)"/><rect x="100" y="22" width="18" height="25" rx="3" transform="rotate(30 109 34)"/><rect x="14" y="92" width="18" height="25" rx="3" transform="rotate(20 23 104)"/><rect x="104" y="94" width="18" height="25" rx="3" transform="rotate(-35 113 106)"/><rect x="61" y="8" width="18" height="25" rx="3" transform="rotate(5 70 20)"/><rect x="60" y="108" width="18" height="25" rx="3" transform="rotate(-10 69 120)"/></g>
         <path d="M48 46h44l-6 52H54z" fill="#ffffff33" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M51 70h38l-3 28H54z" fill="#ffc93c"/></svg>
         <div><h3>Kings Cup</h3><p>Trinkspiel: 52 verdeckte Karten liegen um den Becher. Wer dran ist, tippt eine Karte an und die Regel erscheint. Wer den vierten König zieht, trinkt den Becher aus.</p>
-        <p class="meta2">52 Karten · ab 2 Spielern · Regeln anpassbar</p><button class="win" data-px="kings">Spielen</button></div></article>    </div>`;
+        <p class="meta2">52 Karten · ab 2 Spielern · Regeln anpassbar</p><button class="win" data-px="kings">Spielen</button></div></article>
+      <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#1f4a6a"/>
+        ${[0, 1, 2, 3, 4, 5, 6].flatMap(r => [0, 1, 2, 3, 4, 5, 6].filter(c => r === 0 || c === 0 || r === 6 || c === 6 || r === 3 || c === 3).map(c => { const o = (r === 0 || r === 6) && (c === 0 || c === 6); return `<rect x="${12 + c * 17}" y="${10 + r * 17.5}" width="13" height="15" rx="2" fill="${o ? "#fff" : "#b51f33"}" stroke="#fff" stroke-width="1"/>`; })).join("")}</svg>
+        <div><h3>Aufdecken</h3><p>Trinkspiel: Ein Quadrat mit Kreuz aus verdeckten Karten, die Ecken liegen offen. Tippe eine Karte neben einer offenen an und sag höher, gleich oder tiefer. Falsch? Trink so viele Schlucke, wie Karten an der Reihe offen hängen.</p>
+        <p class="meta2">33 Karten · ab 2 Spielern</p><button class="win" data-px="auf">Spielen</button></div></article>
+    </div>`;
   const list = PA().list, fin = mg.idx >= mg.order.length, it = fin ? null : list[mg.order[mg.idx]];
   const ranked = AP().map(p => ({p, v: S.mini.pixel[p.id] || 0})).sort((a, b) => b.v - a.v);
   return `<div class="px">
@@ -2828,7 +2845,8 @@ setInterval(() => {
 }, 100);
 function pxAction(a, pid) {
   const now = Date.now();
-  if (a === "kings") { kcOpen(); return; }
+  if (a === "kings") { ad.on = false; kcOpen(); return; }
+  if (a === "auf") { adOpen(); return; }
   if (a === "horse") { mg.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; hrOpen(); return; }
   if (a === "race") { dg.on = false; rcOpen(); return; }
   if (a === "roll") { mo.on = false; dgOpen(); return; }
@@ -3028,6 +3046,24 @@ const KC_RULES = {
 };
 const KC_LAST = ["Letzter König!", "Du trinkst den Kings Cup in der Mitte aus. Das Spiel ist vorbei."];
 const KC_POUR = "Bei jedem Zug gießt du etwas von deinem Getränk in den Becher.";
+// Englische Fassung, wird unter der deutschen Regel angezeigt
+const KC_EN = {
+  A: ["Waterfall", "Everyone starts drinking at the same time. Nobody stops before the person before them stops."],
+  "2": ["You", "Pick someone who drinks."],
+  "3": ["Me", "You drink."],
+  "4": ["Nose", "Everyone touches their nose. The last one drinks."],
+  "5": ["Guys", "All guys drink."],
+  "6": ["Girls", "All girls drink."],
+  "7": ["Heaven", "Everyone raises a hand. The last one drinks."],
+  "8": ["Mate", "Pick a mate. They drink every time you drink."],
+  "9": ["Rhyme", "Pick a word. Go around and rhyme on it. Whoever hesitates drinks."],
+  "10": ["Category", "Pick a category. Go around naming things in it. Whoever can't think of one drinks."],
+  B: ["Never have I ever", "Play “Never have I ever” with 3 fingers up. The first one with all 3 fingers down drinks."],
+  D: ["Question", "Ask someone a question. If they answer, they drink."],
+  K: ["King's Cup", "Not the last king yet. Whoever draws the fourth king drinks the cup in the middle."]
+};
+const KC_LAST_EN = ["Last king!", "You drink the King's Cup in the middle. Game over."];
+const KC_POUR_EN = "Every turn, pour some of your drink into the cup.";
 const KC_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"];
 const kc = {on: false, cards: [], kings: 0, turn: 0, last: null, log: [], done: false};
 function kcDeal() {
@@ -3045,8 +3081,9 @@ function kcPick(i) {
   const pl = AP(), who = pl.length ? pl[kc.turn % pl.length] : null;
   c.used = true; kc.turn++;
   let rule = KC_RULES[c.r];
-  if (c.r === "K") { kc.kings++; if (kc.kings >= 4) { rule = KC_LAST; kc.done = true; } }
-  kc.last = {s: c.s, r: c.r, t: rule[0], txt: rule[1], who: who ? who.id : null, k: kc.kings};
+  let en = KC_EN[c.r];
+  if (c.r === "K") { kc.kings++; if (kc.kings >= 4) { rule = KC_LAST; en = KC_LAST_EN; kc.done = true; } }
+  kc.last = {s: c.s, r: c.r, t: rule[0], txt: rule[1], et: en[0], etxt: en[1], who: who ? who.id : null, k: kc.kings};
   kc.log.unshift(`${who ? who.name : "Jemand"}: ${c.r}${SUITS[c.s].s} · ${rule[0]}`); kc.log = kc.log.slice(0, 6);
   if (!kc.cards.some(x => !x.used)) kc.done = true;
   if (c.r === "K" && musicOn) try { sfx("win"); } catch (e) {}
@@ -3070,11 +3107,11 @@ function kingsBoard() {
     <div class="kcwrap">
       <div class="kct">${cards}<div class="kcmid">${kcCup()}<b>${kc.kings} von 4 Königen</b></div></div>
       <div class="kcside">
-        ${kc.done ? `<p class="kcturn">Spiel vorbei</p>` : next ? `<p class="kcturn">Am Zug: ${av(next)}<b>${esc(next.name)}</b></p><p class="kchint">Tipp eine beliebige Karte an. ${KC_POUR}</p>` : `<p class="kchint">Noch keine Spieler. Tipp trotzdem einfach eine Karte an.</p>`}
-        ${L ? `<div class="kclast ${L.r === "K" ? "king" : ""}">${cardHTML({s: L.s, r: L.r}, "big flipped")}<div><small>${who ? esc(who.name) + " hat gezogen" : "Gezogen"}</small><h3>${esc(L.t)}</h3><p>${esc(L.txt)}</p></div></div>` : `<div class="kclast"><p>Wer am Zug ist, tippt eine Karte an. Die Regel erscheint dann hier.</p></div>`}
+        ${kc.done ? `<p class="kcturn">Spiel vorbei</p>` : next ? `<p class="kcturn">Am Zug: ${av(next)}<b>${esc(next.name)}</b></p><p class="kchint">Tipp eine beliebige Karte an. ${KC_POUR}<br><span class="kcen" lang="en">Tap any card. ${KC_POUR_EN}</span></p>` : `<p class="kchint">Noch keine Spieler. Tipp trotzdem einfach eine Karte an.</p>`}
+        ${L ? `<div class="kclast ${L.r === "K" ? "king" : ""}">${cardHTML({s: L.s, r: L.r}, "big flipped")}<div><small>${who ? esc(who.name) + " hat gezogen" : "Gezogen"}</small><h3>${esc(L.t)}</h3><p>${esc(L.txt)}</p><p class="kcen" lang="en"><b>${esc(L.et)}:</b> ${esc(L.etxt)}</p></div></div>` : `<div class="kclast"><p>Wer am Zug ist, tippt eine Karte an. Die Regel erscheint dann hier.</p></div>`}
         <p class="kcmeta">${left} Karten übrig</p>
         ${kc.log.length > 1 ? `<ul class="kclog">${kc.log.slice(1).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-        <details class="kcrules"><summary>Alle Regeln</summary><ul>${KC_RANKS.map(r => `<li><b>${r === "B" ? "Bube" : r === "D" ? "Dame" : r === "K" ? "König" : r === "A" ? "Ass" : r}</b> ${esc(KC_RULES[r][0])}: ${esc(KC_RULES[r][1])}</li>`).join("")}<li><b>4. König</b> ${esc(KC_LAST[1])}</li><li><b>Immer</b> ${KC_POUR}</li></ul></details>
+        <details class="kcrules"><summary>Alle Regeln / All rules</summary><ul>${KC_RANKS.map(r => `<li><b>${r === "B" ? "Bube" : r === "D" ? "Dame" : r === "K" ? "König" : r === "A" ? "Ass" : r}</b> ${esc(KC_RULES[r][0])}: ${esc(KC_RULES[r][1])}<br><span class="kcen" lang="en">${esc(KC_EN[r][0])}: ${esc(KC_EN[r][1])}</span></li>`).join("")}<li><b>4. König</b> ${esc(KC_LAST[1])}<br><span class="kcen" lang="en">${esc(KC_LAST_EN[1])}</span></li><li><b>Immer</b> ${KC_POUR}<br><span class="kcen" lang="en">${KC_POUR_EN}</span></li></ul></details>
         <div class="pxbtn"><button data-kc="new">${kc.done ? "Neues Spiel" : "Neu mischen"}</button></div>
       </div>
     </div></div>`;
@@ -3086,13 +3123,96 @@ $("board").addEventListener("click", e => { const b = e.target.closest("[data-kc
   if (a === "new") { kcDeal(); render(); }
   if (a === "music") { musicOn = !musicOn; render(); } });
 
+// ---------- Aufdecken (Trinkspiel): Quadrat mit Kreuz aus verdeckten Karten, höher / gleich / tiefer ----------
+// Annahmen: Ass ist die höchste Karte; nach jedem Tipp ist der Nächste dran;
+// Schlucke = offene Karten, die (vor dem Aufdecken) mit der Bezugskarte verbunden waren.
+const AD_N = 7, AD_VAL = {B: 11, D: 12, K: 13, A: 14};
+const adVal = r => AD_VAL[r] || +r;
+const ad = {on: false, cells: [], turn: 0, sel: null, ref: null, res: null, done: false};
+const adIn = (r, c) => r === 0 || c === 0 || r === AD_N - 1 || c === AD_N - 1 || r === (AD_N >> 1) || c === (AD_N >> 1);
+function adDeal() {
+  const deck = [];
+  for (let s = 0; s < 4; s++) for (const r of KC_RANKS) deck.push({s, r});
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  ad.cells = [];
+  for (let r = 0; r < AD_N; r++) for (let c = 0; c < AD_N; c++) if (adIn(r, c)) {
+    const corner = (r === 0 || r === AD_N - 1) && (c === 0 || c === AD_N - 1);
+    ad.cells.push({r, c, card: deck.pop(), open: corner});
+  }
+  ad.turn = 0; ad.sel = null; ad.ref = null; ad.res = null; ad.done = false;
+}
+const adAt = (r, c) => ad.cells.findIndex(x => x.r === r && x.c === c);
+const adNb = i => { const {r, c} = ad.cells[i]; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b]) => adAt(a, b)).filter(k => k >= 0); };
+const adOpenNb = i => adNb(i).filter(k => ad.cells[k].open);
+function adChain(i) { const seen = new Set([i]), st = [i]; while (st.length) { for (const k of adNb(st.pop())) if (ad.cells[k].open && !seen.has(k)) { seen.add(k); st.push(k); } } return seen.size; }
+function adOpen() { mg.on = false; hr.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; kc.on = false; ad.on = true; if (!ad.cells.length || ad.done) adDeal(); render(); }
+function adAction(a, i) {
+  if (!ad.on) return;
+  if (a === "new") { adDeal(); render(); return; }
+  if (ad.done) return;
+  if (a === "sel") { i = +i; const x = ad.cells[i]; if (!x || x.open) return; const nb = adOpenNb(i); if (!nb.length) return;
+    ad.sel = i; ad.ref = nb.length === 1 ? nb[0] : (nb.includes(ad.ref) ? ad.ref : nb[0]); render(); return; }
+  if (a === "ref") { i = +i; if (ad.sel != null && adOpenNb(ad.sel).includes(i)) { ad.ref = i; render(); } return; }
+  if (a === "up" || a === "eq" || a === "down") {
+    if (ad.sel == null || ad.ref == null) return;
+    const x = ad.cells[ad.sel], ref = ad.cells[ad.ref], d = adVal(x.card.r) - adVal(ref.card.r);
+    const ok = a === "up" ? d > 0 : a === "down" ? d < 0 : d === 0, sips = adChain(ad.ref);
+    const pl = AP(), who = pl.length ? pl[ad.turn % pl.length] : null;
+    x.open = true; ad.turn++;
+    ad.res = {ok, sips, who: who ? who.id : null, card: x.card, refCard: ref.card, guess: a};
+    ad.sel = null; ad.ref = null;
+    if (ad.cells.every(c => c.open)) ad.done = true;
+    if (musicOn) try { sfx(ok ? "win" : "lose"); } catch (e) {}
+    render();
+  }
+}
+function aufBoard() {
+  const pl = AP(), next = pl.length ? pl[ad.turn % pl.length] : null, R = ad.res;
+  const canSel = i => !ad.cells[i].open && adOpenNb(i).length > 0;
+  const grid = ad.cells.map((x, i) => {
+    const pos = `grid-row:${x.r + 1};grid-column:${x.c + 1}`;
+    if (x.open) return `<div class="adc open ${i === ad.ref ? "ref" : ""}" style="${pos}">${i === ad.ref || (ad.sel != null && adOpenNb(ad.sel).includes(i)) ? `<button class="adref" data-ad="ref" data-i="${i}" aria-label="Diese Karte als Bezug">${cardHTML(x.card)}</button>` : cardHTML(x.card)}</div>`;
+    const can = canSel(i);
+    return `<div class="adc ${i === ad.sel ? "sel" : ""}" style="${pos}">${can ? `<button data-ad="sel" data-i="${i}" aria-label="Diese Karte tippen">${cardHTML(null)}</button>` : `<span class="dim">${cardHTML(null)}</span>`}</div>`;
+  }).join("");
+  const who = R && R.who ? S.players.find(p => p.id === R.who) : null, gw = {up: "höher", eq: "gleich", down: "tiefer"}, ge = {up: "higher", eq: "same", down: "lower"};
+  const ref = ad.ref != null ? ad.cells[ad.ref] : null;
+  return `<div class="hrw"><div class="pxhd"><button data-ad="back" aria-label="Zur Spieleübersicht">←</button><h2>Aufdecken</h2>
+      <button class="mus" data-ad="music" aria-pressed="${musicOn}">Musik ${musicOn ? "an" : "aus"}</button></div>
+    <div class="kcwrap">
+      <div class="adgrid">${grid}</div>
+      <div class="kcside">
+        ${ad.done ? `<p class="kcturn">Alle Karten aufgedeckt</p>` : next ? `<p class="kcturn">Am Zug: ${av(next)}<b>${esc(next.name)}</b></p>` : ""}
+        ${ad.sel != null && ref ? `<div class="adask"><p>Ist die gewählte Karte <b>höher, gleich oder tiefer</b> als ${cardHTML(ref.card, "sm")}?<br><span class="kcen" lang="en">Higher, same or lower?</span></p>
+            ${adOpenNb(ad.sel).length > 1 ? `<p class="kchint">Mehrere offene Nachbarn: tipp die offene Karte an, mit der du vergleichen willst.</p>` : ""}
+            <div class="pxbtn adbtn"><button class="win" data-ad="up">▲ Höher</button><button data-ad="eq">= Gleich</button><button data-ad="down">▼ Tiefer</button></div>
+            <p class="kcmeta">Falsch = ${adChain(ad.ref)} ${adChain(ad.ref) === 1 ? "Schluck" : "Schlucke"} · Wrong = ${adChain(ad.ref)} sip${adChain(ad.ref) === 1 ? "" : "s"}</p></div>`
+          : !ad.done ? `<p class="kchint">Tipp eine verdeckte Karte neben einer offenen Karte an.<br><span class="kcen" lang="en">Tap a face-down card next to an open card.</span></p>` : ""}
+        ${R ? `<div class="kclast ${R.ok ? "" : "king"}">${cardHTML(R.card, "big flipped")}<div><small>${who ? esc(who.name) + " sagt " : "Tipp: "}${gw[R.guess]} als ${R.refCard.r}${SUITS[R.refCard.s].s}</small>
+            <h3>${R.ok ? "Richtig!" : `Falsch! ${R.sips} ${R.sips === 1 ? "Schluck" : "Schlucke"} trinken`}</h3>
+            <p class="kcen" lang="en">${R.ok ? "Correct!" : `Wrong! Drink ${R.sips} sip${R.sips === 1 ? "" : "s"}.`} (${ge[R.guess]})</p></div></div>` : ""}
+        <p class="kcmeta">${ad.cells.filter(c => !c.open).length} Karten verdeckt</p>
+        <details class="kcrules"><summary>Regeln / Rules</summary><ul>
+          <li>Die vier Ecken liegen offen. Wer dran ist, tippt eine verdeckte Karte direkt neben einer offenen Karte an und sagt: höher, gleich oder tiefer. Ass ist die höchste Karte.</li>
+          <li>Falsch geschätzt: so viele Schlucke trinken, wie offene Karten mit der Vergleichskarte zusammenhängen.</li>
+          <li class="kcen" lang="en">The four corners start face up. On your turn tap a face-down card next to an open one and call higher, same or lower. Ace is high. Wrong call: drink one sip per open card connected to the card you compared with.</li></ul></details>
+        <div class="pxbtn"><button data-ad="new">${ad.done ? "Neues Spiel" : "Neu mischen"}</button></div>
+      </div>
+    </div></div>`;
+}
+$("board").addEventListener("click", e => { const b = e.target.closest("[data-ad]"); if (!b) return;
+  const a = b.dataset.ad;
+  if (a === "back") { ad.on = false; render(); return; }
+  if (a === "music") { musicOn = !musicOn; render(); return; }
+  adAction(a, b.dataset.i); });
+
 // ---------- Zuschauen: a game running on one computer is shown live on the other computers ----------
 // The computer running the game sends its game area about twice a second (canvas pictures included)
 // and, for Autorennen and Todesrollen, the positions ten times a second; watchers draw them with the same code.
 const W = {me: Math.random().toString(36).slice(2, 9), host: null, open: false, sent: "", sentAt: 0, cvSent: [], hostOn: false,
   html: "", g: null, st: null, prev: null, raf: 0, seen: {}, dismissed: {}, lastG: {}, cvPics: {}};
-const GNAMES = {kings: "Kings Cup", pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
-const curGame = () => kc.on ? "kings" : rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
+const GNAMES = {auf: "Aufdecken", kings: "Kings Cup", pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+const curGame = () => ad.on ? "auf" : kc.on ? "kings" : rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
 const r1 = v => Math.round(v * 10) / 10;
 function wEmit(ev, d) { if (!W.room) return; try { const p = W.room.emit(ev, d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 function wHostView() {
@@ -3144,11 +3264,13 @@ function wClose() {
 }
 function wShow() {
   $("wTitle").innerHTML = W.g ? `<span class="live">LIVE</span>${esc(GNAMES[W.g] || "Spiel")}` : "Zuschauen";
-  const b = $("wBody"); b.classList.toggle("kclive", W.g === "kings");
+  const b = $("wBody"); b.classList.toggle("kclive", W.g === "kings"); b.classList.toggle("adlive", W.g === "auf");
   if (!W.g) { b.innerHTML = `<p class="wwait">Gerade läuft kein Spiel. Sobald jemand ein Spiel startet, erscheint es hier.</p>`; return; }
   if (b.dataset.html !== W.html) { b.innerHTML = W.html; b.dataset.html = W.html; for (const i in W.cvPics || {}) wPic(i, W.cvPics[i]); }
 }
-function wPicked(e) { const b = e.target.closest(".kcc[data-i]"); if (!b || W.g !== "kings") return; wEmit("kact", {host: W.host, i: +b.dataset.i}); b.style.visibility = "hidden"; }
+function wPicked(e) {
+  if (W.g === "auf") { const b = e.target.closest("[data-ad]"); if (b && b.dataset.ad !== "back" && b.dataset.ad !== "music") wEmit("kact", {host: W.host, ad: b.dataset.ad, i: b.dataset.i}); return; }
+  const b = e.target.closest(".kcc[data-i]"); if (!b || W.g !== "kings") return; wEmit("kact", {host: W.host, i: +b.dataset.i}); b.style.visibility = "hidden"; }
 function wPic(i, url) { const img = $("wBody").querySelector(`img[data-cv="${i}"]`); if (img && url) img.src = url; }
 function wView(d) {
   if (!d || d.host === W.me) return;
@@ -3194,7 +3316,7 @@ $("wBody").addEventListener("click", wPicked);
 $("joinX").addEventListener("click", () => { const h = $("watchBtn").dataset.host; if (h) W.dismissed[h] = true; });
 if (!PAD) getRoom().then(room => { if (!room) return; W.room = room;
   try { room.on("wview", d => wView(unwrap(d))); room.on("wstate", d => wState(unwrap(d)));
-    room.on("kact", d => { d = unwrap(d); if (d && d.host === W.me && kc.on && view === "games") kcPick(+d.i); }); } catch (e) {}
+    room.on("kact", d => { d = unwrap(d); if (!d || d.host !== W.me || view !== "games") return; if (d.ad && ad.on) adAction(d.ad, d.i); else if (!d.ad && kc.on) kcPick(+d.i); }); } catch (e) {}
   setInterval(wHostView, 500); setInterval(wHostState, 100); });
 render(); setSync(false, "Verbinde …");
 
