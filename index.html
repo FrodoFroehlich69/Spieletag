@@ -1680,7 +1680,8 @@ function dgStep(dt, t) {
       // Occasional pair of opposite rollers; the gap is measured in time so a duck-then-jump stays doable from a phone
       const gapT = 0.75, pair = el > 20 && Math.random() < 0.25;
       if (pair) dg.obs.push({x: TW + 40 + Math.max(360, speed * gapT), type: type === "low" ? "high" : "low", rot: 0});
-      dg.nextSpawn = Math.max(0.85, 2.0 - el * 0.028) + Math.random() * 0.5 + (pair ? gapT : 0);
+      // Rollers follow each other faster and faster: 1.4 s at the start, down to 0.75 s after about 30 s, then it stays there
+      dg.nextSpawn = Math.max(0.75, 1.4 - el * 0.022) + Math.random() * 0.3 + (pair ? gapT : 0);
       sfxRoll("spawn");
     }
   }
