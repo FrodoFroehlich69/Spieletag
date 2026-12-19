@@ -382,7 +382,18 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .hmini span{font-size:26px;text-align:center;color:#fff}.hmini span.red{color:#ff6b7d}
 .hmini i{display:block;height:16px;background:var(--yel);border-radius:99px;min-width:8px;transition:width .5s}.hmini .me{box-shadow:0 0 0 3px var(--yel)}
 .joinbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--yel);color:#2b1d3a;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px #0006;font-weight:800}
-.joinbar[hidden]{display:none}.joinbar span{flex:1;min-width:12em}
+.joinbar[hidden]{display:none}.joinbar span{flex:1;min-width:12em}.joinbar button[hidden]{display:none}
+.watch{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--plum,#2b1d3a);color:#fff;padding:14px max(3vw,12px) 40px}
+.watch[hidden]{display:none}
+.wtop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;max-width:1240px;margin:0 auto 14px}
+.wtop h2{flex:1;margin:0;font-size:clamp(20px,3vw,30px)}
+.wtop .live{display:inline-block;background:#e8401c;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;margin-right:8px;vertical-align:middle}
+.wtop .wqr{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:6px 10px;font-weight:700;font-size:13px;max-width:290px}
+.wtop .wqr .qr{width:84px;flex:none}
+.wtop button{background:var(--yel,#ffc93c);color:#2b1d3a;border-color:var(--yel,#ffc93c)}
+.wbody{max-width:1240px;margin:0 auto;pointer-events:none;user-select:none}
+.wbody img.wcv{display:block;max-width:100%;height:auto}
+.wwait{max-width:1240px;margin:40px auto;text-align:center;font-size:20px;font-weight:800;opacity:.85}
 .joinbar button{background:#2b1d3a;color:#fff;border-color:#2b1d3a}.joinbar .jx{background:transparent;color:#2b1d3a;border-color:#2b1d3a55;width:44px;padding:0}
 .pkwrap{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:18px;align-items:start}
 .pkside{background:#ffffff14;border-radius:16px;padding:12px}.pkside h3{font-size:22px;margin:0 0 8px}
@@ -612,7 +623,13 @@ button.sending{animation:sendp .6s ease-in-out infinite alternate}@keyframes sen
 </div>
 
 <div id="pad" class="pad"></div>
-<div class="joinbar" id="joinBar" hidden><span id="joinTxt">Am Computer läuft ein Handy-Spiel.</span><button id="joinBtn">Als Controller mitspielen</button><button class="jx" id="joinX" aria-label="Hinweis schließen">✕</button></div>
+<div class="joinbar" id="joinBar" hidden><span id="joinTxt">Am Computer läuft ein Handy-Spiel.</span><button id="watchBtn" hidden>Zuschauen</button><button id="joinBtn">Als Controller mitspielen</button><button class="jx" id="joinX" aria-label="Hinweis schließen">✕</button></div>
+<div class="watch" id="watch" hidden aria-live="off">
+  <div class="wtop"><h2 id="wTitle">Zuschauen</h2>
+    <div class="wqr"><div class="qr" id="wQr"></div><span>Mitspielen: mit dem Handy scannen und Spieler wählen</span></div>
+    <button id="wClose">Zuschauen beenden</button></div>
+  <div class="wbody" id="wBody"></div>
+</div>
 <div class="ovl" id="ovl" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovlT" id="sheet"></div></div>
 
 <style>
@@ -2953,6 +2970,114 @@ if (!PAD) getRoom().then(room => { if (!room) return; try { room.on("race", d =>
   d = unwrap(d); if (PAD || joinDismissed || !d || mg.on || hr.on || rc.on || dg.on || mo.on || pk.on) return;
   const names = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
   $("joinTxt").textContent = `Am Computer läuft gerade ${names[d.game] || "Autorennen"}.`; $("joinBar").hidden = false; }); } catch (e) {} });
+
+// ---------- Zuschauen: a game running on one computer is shown live on the other computers ----------
+// The computer running the game sends its game area about twice a second (canvas pictures included)
+// and, for Autorennen and Todesrollen, the positions ten times a second; watchers draw them with the same code.
+const W = {me: Math.random().toString(36).slice(2, 9), host: null, open: false, sent: "", sentAt: 0, cvSent: [], hostOn: false,
+  html: "", g: null, st: null, prev: null, raf: 0, seen: {}, dismissed: {}, lastG: {}, cvPics: {}};
+const GNAMES = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+const curGame = () => rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
+const r1 = v => Math.round(v * 10) / 10;
+function wEmit(ev, d) { if (!W.room) return; try { const p = W.room.emit(ev, d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function wHostView() {
+  const g = curGame(), on = !PAD && !W.open && view === "games" && !!g && !!W.room;
+  if (!on) { if (W.hostOn) { W.hostOn = false; wEmit("wview", {host: W.me, end: 1}); } return; }
+  W.hostOn = true;
+  const board = $("board"), cvs = [...board.querySelectorAll("canvas")], clone = board.cloneNode(true), ccv = [...clone.querySelectorAll("canvas")], pics = [];
+  ccv.forEach((c, i) => {
+    if (c.id === "rcCv" || c.id === "dgCv") return;
+    const src = cvs[i]; let url = "";
+    try { const w = Math.min(640, src.width || 640), h = Math.round(w * (src.height || 1) / (src.width || 1)), t = document.createElement("canvas");
+      t.width = w; t.height = h || 1; t.getContext("2d").drawImage(src, 0, 0, t.width, t.height); url = t.toDataURL("image/jpeg", 0.6); } catch (e) {}
+    const img = document.createElement("img"); img.className = "wcv " + (c.className || ""); img.dataset.cv = i; img.alt = "";
+    const r = src.getBoundingClientRect(); if (r.width) img.style.width = Math.round(r.width) + "px";
+    c.replaceWith(img); pics[i] = url;
+  });
+  clone.querySelectorAll("[id]").forEach(el => { if (el.id !== "rcCv" && el.id !== "dgCv") { el.dataset.wid = el.id; el.removeAttribute("id"); } });
+  const html = clone.innerHTML, now = Date.now(), msg = {host: W.me, g};
+  if (html !== W.sent || now - W.sentAt > 4000) { msg.html = html; W.sent = html; W.sentAt = now; W.cvSent = []; }
+  const cv = {}; pics.forEach((u, i) => { if (u && u !== W.cvSent[i]) { cv[i] = u; W.cvSent[i] = u; } });
+  if (Object.keys(cv).length) msg.cv = cv;
+  wEmit("wview", msg);
+}
+function wHostState() {
+  if (PAD || W.open || view !== "games" || !W.room) return;
+  const now = performance.now();
+  if (rc.on && rc.phase !== "lobby") wEmit("wstate", {host: W.me, g: "race", ph: rc.phase, ca: now - rc.countAt, sa: now - rc.startAt,
+    cars: rc.cars.map(c => ({pid: c.pid, name: c.name, color: c.color, x: r1(c.x), y: r1(c.y), a: Math.round(c.a * 100) / 100, g: c.g, lap: c.lap, cp: c.cp, fin: c.fin, idx: c.idx, prog: c.prog}))});
+  else if (dg.on && dg.phase !== "lobby") wEmit("wstate", {host: W.me, g: "roll", ph: dg.phase, ca: now - dg.countAt, sa: now - dg.startAt,
+    pl: dg.pl.map(p => ({pid: p.pid, name: p.name, color: p.color, x: r1(p.x), y: r1(p.y), duck: p.duck, hits: p.hits, alive: p.alive, inv: r1(p.inv), sink: Math.round(p.sink * 100) / 100})),
+    obs: dg.obs.map(o => ({x: r1(o.x), type: o.type, rot: Math.round(o.rot * 100) / 100}))});
+}
+// Watching side
+function wBar(d) {
+  if (W.open || PAD || curGame() || W.dismissed[d.host]) return;
+  $("joinTxt").textContent = `Auf einem anderen Bildschirm läuft gerade ${GNAMES[d.g] || "ein Spiel"}.`;
+  $("watchBtn").hidden = false; $("watchBtn").dataset.host = d.host; $("joinBar").hidden = false;
+}
+function wOpen(host) {
+  if (W.host !== host) { W.host = host; W.g = null; W.html = ""; W.cvPics = {}; }
+  W.open = true; $("joinBar").hidden = true;
+  $("wQr").innerHTML = qrSVG(PAD_URL); $("watch").hidden = false; document.body.style.overflow = "hidden";
+  wShow(); cancelAnimationFrame(W.raf); W.raf = requestAnimationFrame(wLoop);
+}
+function wClose() {
+  W.open = false; if (W.host) W.dismissed[W.host] = true; $("watch").hidden = true; document.body.style.overflow = ""; cancelAnimationFrame(W.raf);
+  if (!rc.on) { rc.cars = []; rc.phase = "lobby"; } if (!dg.on) { dg.pl = []; dg.obs = []; dg.phase = "lobby"; }
+  render();
+}
+function wShow() {
+  $("wTitle").innerHTML = W.g ? `<span class="live">LIVE</span>${esc(GNAMES[W.g] || "Spiel")}` : "Zuschauen";
+  const b = $("wBody");
+  if (!W.g) { b.innerHTML = `<p class="wwait">Gerade läuft kein Spiel. Sobald jemand ein Spiel startet, erscheint es hier.</p>`; return; }
+  if (b.dataset.html !== W.html) { b.innerHTML = W.html; b.dataset.html = W.html; for (const i in W.cvPics || {}) wPic(i, W.cvPics[i]); }
+}
+function wPic(i, url) { const img = $("wBody").querySelector(`img[data-cv="${i}"]`); if (img && url) img.src = url; }
+function wView(d) {
+  if (!d || d.host === W.me) return;
+  if (d.end) { delete W.lastG[d.host]; if (W.open && W.host === d.host) { W.g = null; W.html = ""; W.st = W.prev = null; W.cvPics = {}; wShow(); } if ($("watchBtn").dataset.host === d.host) { $("joinBar").hidden = true; $("watchBtn").hidden = true; } return; }
+  if (W.lastG[d.host] !== d.g) { W.lastG[d.host] = d.g; delete W.dismissed[d.host]; }
+  if (!W.open) wBar(d);
+  if (W.host !== d.host) { if (W.g && Date.now() - (W.seen[W.host] || 0) < 5000) return; W.host = d.host; W.g = null; W.cvPics = {}; }
+  W.seen[d.host] = Date.now();
+  if (d.g !== W.g) { W.g = d.g; W.st = W.prev = null; W.cvPics = {}; }
+  if (d.html != null) { W.html = d.html; W.cvPics = {}; }
+  if (d.cv) for (const i in d.cv) W.cvPics[i] = d.cv[i];
+  if (W.open) { wShow(); if (d.cv) for (const i in d.cv) wPic(i, d.cv[i]); }
+}
+function wState(d) {
+  if (!d || !W.open || d.host !== W.host) return;
+  d.t = performance.now(); W.prev = W.st && W.st.g === d.g ? W.st : null; W.st = d;
+}
+const lerp = (a, b, f) => a + (b - a) * f;
+function lerpA(a, b, f) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * f; }
+function wLoop(now) {
+  if (!W.open) return;
+  const s = W.st, p = W.prev;
+  if (s && (s.g === "race" ? $("rcCv") : $("dgCv"))) {
+    const f = p ? Math.min(1, (now - s.t) / Math.max(30, s.t - p.t)) : 1, base = p || s;
+    if (s.g === "race") {
+      rc.phase = s.ph; rc.countAt = s.t - s.ca; rc.startAt = s.t - s.sa;
+      rc.cars = s.cars.map(c => { const o = base.cars.find(x => x.pid === c.pid) || c;
+        return {...c, x: lerp(o.x, c.x, f), y: lerp(o.y, c.y, f), a: lerpA(o.a, c.a, f)}; });
+      rcDraw(now);
+    } else {
+      dg.phase = s.ph; dg.countAt = s.t - s.ca; dg.startAt = s.t - s.sa;
+      dg.pl = s.pl.map(q => { const o = base.pl.find(x => x.pid === q.pid) || q; return {...q, x: lerp(o.x, q.x, f), y: lerp(o.y, q.y, f)}; });
+      const el = (now - dg.startAt) / 1000, speed = s.ph === "race" ? Math.min(720, 330 + el * 9) : 0, age = Math.min(0.3, (now - s.t) / 1000);
+      dg.obs = s.obs.map(o => ({...o, x: o.x - speed * age, rot: o.rot - speed * age / 22}));
+      dgDraw(now);
+    }
+  }
+  W.raf = requestAnimationFrame(wLoop);
+}
+$("watchBtn").onclick = () => wOpen($("watchBtn").dataset.host);
+$("wClose").onclick = wClose;
+$("joinX").addEventListener("click", () => { const h = $("watchBtn").dataset.host; if (h) W.dismissed[h] = true; });
+if (!PAD) getRoom().then(room => { if (!room) return; W.room = room;
+  try { room.on("wview", d => wView(unwrap(d))); room.on("wstate", d => wState(unwrap(d))); } catch (e) {}
+  setInterval(wHostView, 500); setInterval(wHostState, 100); });
 render(); setSync(false, "Verbinde …");
 
 (async () => {
