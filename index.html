@@ -64,9 +64,15 @@ input{min-height:44px;border:2px solid var(--line);border-radius:10px;background
 .dot{width:9px;height:9px;border-radius:50%;background:#fff6;flex:none}.dot.on{background:var(--yel)}
 @media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.sync{margin-left:0;width:100%}}
 @media(max-width:400px){.cd div{min-width:0;flex:1}.cd b{font-size:28px}}
+.top{position:relative}
+.top .disc{grid-column:1/-1;order:99;margin:0;padding:10px 14px;border:2px solid #ffffff59;border-radius:14px;background:#0000002e;color:#fff;font-size:13px;line-height:1.45;font-weight:600}
+.top .disc[hidden]{display:none}
+.top .disc b{display:block;font-size:14px;margin-bottom:3px}
+@media(min-width:1640px){.top .disc{position:absolute;left:28px;top:50%;transform:translateY(-50%);width:min(250px,calc((100vw - 1240px) / 2 - 56px))}}
 </style>
 <header class="band top">
   <div class="wrap">
+    <p class="disc" id="disc" hidden><b>⚠️ Hinweis</b>Diese Seite liegt auf GitHub, und die Live-Verbindung zu den Handys läuft über einen öffentlichen Server eines Drittanbieters. Bitte hier keine Passwörter und keine privaten Daten eingeben.</p>
     <div>
       <h1>Großer Spiele Tag bei David, <span class="ed">1st Edition</span></h1>
       <p><span>Sonntag, 27. Dezember 2026</span> · <span>Bei David zuhause</span></p>
@@ -652,6 +658,8 @@ button.sending{animation:sendp .6s ease-in-out infinite alternate}@keyframes sen
 <script src="qr.js"></script>
 <script src="tycoon.js"></script>
 <script src="poker.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
+<script src="live.js"></script>
 <script>
 {
 const DOC = "spieletag/state";
@@ -1352,7 +1360,7 @@ function sfx(kind) {
 let PAD = location.hash === "#lenkrad";
 function enterPad() { if (PAD) return; PAD = true; $("joinBar").hidden = true; padInit(); render(); window.scrollTo(0, 0); }
 function leavePad() { PAD = false; document.body.classList.remove("padmode"); clearInterval(padS.timer); history.replaceState(null, "", "#uebersicht"); location.reload(); }
-const PAD_URL = "https://claude.ai/artifact/4m9MN4tygETMh2nREiMJDa#lenkrad";
+const PAD_URL = (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/4m9MN4tygETMh2nREiMJDa") + "#lenkrad";
 const TW = 1000, TH = 620, TRW = 84, LAPS = 2, NS = 600;
 // Oval centre line starting at the bottom middle (start/finish), driven clockwise on screen
 const TRACK = Array.from({length: NS}, (_, i) => { const t = Math.PI / 2 + i / NS * Math.PI * 2; return [500 + 400 * Math.cos(t), 310 + 236 * Math.sin(t)]; });
@@ -2957,7 +2965,7 @@ render(); setSync(false, "Verbinde …");
       const raw = snap && typeof snap.data === "function" ? snap.data() : snap;
       setSync(true);
       if (pend) return;
-      const d = sanitize(raw); if (!d) return;
+      const d = sanitize(raw); if (!d) { if (raw == null) save(); return; }
       if (JSON.stringify(d) !== JSON.stringify(S)) { S = d; render(); }
       ensureMini();
     }, () => { clearTimeout(timer); setSync(false, "Keine Verbindung – nur auf diesem Gerät"); });
