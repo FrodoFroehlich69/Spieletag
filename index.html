@@ -421,6 +421,12 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .adc .dim{width:100%;opacity:.55}.adc .dim .card{box-shadow:none}
 .adc.sel .card,.adc.sel button .card.back{box-shadow:0 0 0 4px #3ad1ff,0 0 18px #3ad1ff;transform:translateY(-4px)}
 .adc.open.ref .card{box-shadow:0 0 0 4px var(--yel),0 0 18px var(--yel)}
+.adtable{display:flex;gap:16px;align-items:flex-start;justify-content:center}
+.adtable .adgrid{margin:0;flex:1}
+.adpile{position:relative;flex:none;width:clamp(50px,7vw,72px);padding-top:8px;display:grid;justify-items:center;--cw:clamp(44px,6vw,64px)}
+.adpile span{grid-area:1/1;transform:translate(calc(var(--k) * 1.5px),calc(var(--k) * -2px))}
+.adpile b{margin-top:6px;font-size:22px;color:var(--yel)}.adpile small{opacity:.8;font-weight:700}
+@media(max-width:560px){.adtable{flex-direction:column;align-items:center}}
 .adask{background:#ffffff12;border-radius:14px;padding:12px}.adask p{margin:0 0 8px}.adask .card.sm{display:inline-block;vertical-align:middle;--cw:32px}
 .adbtn button{font-size:16px}
 .kclog{margin:0;padding-left:18px;font-size:14px;opacity:.75}
@@ -3123,79 +3129,103 @@ $("board").addEventListener("click", e => { const b = e.target.closest("[data-kc
   if (a === "new") { kcDeal(); render(); }
   if (a === "music") { musicOn = !musicOn; render(); } });
 
-// ---------- Aufdecken (Trinkspiel): Quadrat mit Kreuz aus verdeckten Karten, höher / gleich / tiefer ----------
+// ---------- Aufdecken (Trinkspiel): Quadrat mit Kreuz aus verdeckten Karten, daneben der Nachziehstapel ----------
 // Annahmen: Ass ist die höchste Karte; nach jedem Tipp ist der Nächste dran;
-// Schlucke = offene Karten, die (vor dem Aufdecken) mit der Bezugskarte verbunden waren.
+// Schlucke = offene Karten, die vor dem Aufdecken mit der Vergleichskarte (bzw. den beiden) verbunden waren;
+// Innerhalb/Außerhalb: gleich wie eine der beiden Karten zählt als falsch.
 const AD_N = 7, AD_VAL = {B: 11, D: 12, K: 13, A: 14};
 const adVal = r => AD_VAL[r] || +r;
-const ad = {on: false, cells: [], turn: 0, sel: null, ref: null, res: null, done: false};
+const ad = {on: false, cells: [], deck: [], turn: 0, sel: null, res: null, done: false};
 const adIn = (r, c) => r === 0 || c === 0 || r === AD_N - 1 || c === AD_N - 1 || r === (AD_N >> 1) || c === (AD_N >> 1);
+const adCorner = x => (x.r === 0 || x.r === AD_N - 1) && (x.c === 0 || x.c === AD_N - 1);
+function adShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function adDeal() {
   const deck = [];
   for (let s = 0; s < 4; s++) for (const r of KC_RANKS) deck.push({s, r});
-  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  adShuffle(deck);
   ad.cells = [];
-  for (let r = 0; r < AD_N; r++) for (let c = 0; c < AD_N; c++) if (adIn(r, c)) {
-    const corner = (r === 0 || r === AD_N - 1) && (c === 0 || c === AD_N - 1);
-    ad.cells.push({r, c, card: deck.pop(), open: corner});
-  }
-  ad.turn = 0; ad.sel = null; ad.ref = null; ad.res = null; ad.done = false;
+  for (let r = 0; r < AD_N; r++) for (let c = 0; c < AD_N; c++) if (adIn(r, c)) { const x = {r, c}; x.open = adCorner(x); x.card = deck.pop(); ad.cells.push(x); }
+  ad.deck = deck; ad.turn = 0; ad.sel = null; ad.res = null; ad.done = false;
 }
 const adAt = (r, c) => ad.cells.findIndex(x => x.r === r && x.c === c);
 const adNb = i => { const {r, c} = ad.cells[i]; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b]) => adAt(a, b)).filter(k => k >= 0); };
 const adOpenNb = i => adNb(i).filter(k => ad.cells[k].open);
-function adChain(i) { const seen = new Set([i]), st = [i]; while (st.length) { for (const k of adNb(st.pop())) if (ad.cells[k].open && !seen.has(k)) { seen.add(k); st.push(k); } } return seen.size; }
+function adChainSet(starts) { const seen = new Set(starts), st = [...starts]; while (st.length) { for (const k of adNb(st.pop())) if (ad.cells[k].open && !seen.has(k)) { seen.add(k); st.push(k); } } return seen; }
+// Vergleichskarten für eine verdeckte Karte: eine offene Nachbarkarte, oder zwei (gegenüberliegende bevorzugt)
+function adRefs(i) {
+  const nb = adOpenNb(i); if (nb.length < 2) return nb;
+  const x = ad.cells[i];
+  for (const a of nb) for (const b of nb) if (a < b) { const A = ad.cells[a], B = ad.cells[b]; if (A.r + B.r === 2 * x.r && A.c + B.c === 2 * x.c) return [a, b]; }
+  return nb.slice(0, 2);
+}
 function adOpen() { mg.on = false; hr.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; kc.on = false; ad.on = true; if (!ad.cells.length || ad.done) adDeal(); render(); }
 function adAction(a, i) {
   if (!ad.on) return;
   if (a === "new") { adDeal(); render(); return; }
   if (ad.done) return;
-  if (a === "sel") { i = +i; const x = ad.cells[i]; if (!x || x.open) return; const nb = adOpenNb(i); if (!nb.length) return;
-    ad.sel = i; ad.ref = nb.length === 1 ? nb[0] : (nb.includes(ad.ref) ? ad.ref : nb[0]); render(); return; }
-  if (a === "ref") { i = +i; if (ad.sel != null && adOpenNb(ad.sel).includes(i)) { ad.ref = i; render(); } return; }
-  if (a === "up" || a === "eq" || a === "down") {
-    if (ad.sel == null || ad.ref == null) return;
-    const x = ad.cells[ad.sel], ref = ad.cells[ad.ref], d = adVal(x.card.r) - adVal(ref.card.r);
-    const ok = a === "up" ? d > 0 : a === "down" ? d < 0 : d === 0, sips = adChain(ad.ref);
-    const pl = AP(), who = pl.length ? pl[ad.turn % pl.length] : null;
-    x.open = true; ad.turn++;
-    ad.res = {ok, sips, who: who ? who.id : null, card: x.card, refCard: ref.card, guess: a};
-    ad.sel = null; ad.ref = null;
-    if (ad.cells.every(c => c.open)) ad.done = true;
-    if (musicOn) try { sfx(ok ? "win" : "lose"); } catch (e) {}
-    render();
+  if (a === "sel") { i = +i; const x = ad.cells[i]; if (!x || x.open || !adOpenNb(i).length) return; ad.sel = i; render(); return; }
+  if (!["up", "eq", "down", "in", "out"].includes(a) || ad.sel == null) return;
+  const refs = adRefs(ad.sel); if (!refs.length) return;
+  const x = ad.cells[ad.sel], v = adVal(x.card.r), rv = refs.map(k => adVal(ad.cells[k].card.r));
+  let ok;
+  if (refs.length === 1) { const d = v - rv[0]; ok = a === "up" ? d > 0 : a === "down" ? d < 0 : a === "eq" ? d === 0 : false; }
+  else { const lo = Math.min(...rv), hi = Math.max(...rv); ok = a === "in" ? v > lo && v < hi : a === "out" ? v < lo || v > hi : false; }
+  const chain = adChainSet(refs), sips = chain.size;
+  const pl = AP(), who = pl.length ? pl[ad.turn % pl.length] : null;
+  x.open = true; ad.turn++;
+  ad.res = {ok, sips, who: who ? who.id : null, card: x.card, refs: refs.map(k => ad.cells[k].card), guess: a, back: 0};
+  if (!ok) {
+    // Falsch: alle verbundenen offenen Karten (auch die neue) zurück in den Stapel, mischen, verdeckt neu hinlegen. Ecken bleiben offen.
+    const back = [...adChainSet([ad.sel])].filter(k => !adCorner(ad.cells[k]));
+    back.forEach(k => { ad.deck.push(ad.cells[k].card); ad.cells[k].open = false; });
+    adShuffle(ad.deck);
+    back.forEach(k => { ad.cells[k].card = ad.deck.pop(); });
+    ad.res.back = back.length;
   }
+  ad.sel = null;
+  if (ad.cells.every(c => c.open)) ad.done = true;
+  if (musicOn) try { sfx(ok ? "win" : "back"); } catch (e) {}
+  render();
 }
 function aufBoard() {
   const pl = AP(), next = pl.length ? pl[ad.turn % pl.length] : null, R = ad.res;
-  const canSel = i => !ad.cells[i].open && adOpenNb(i).length > 0;
+  const refs = ad.sel != null ? adRefs(ad.sel) : [];
   const grid = ad.cells.map((x, i) => {
     const pos = `grid-row:${x.r + 1};grid-column:${x.c + 1}`;
-    if (x.open) return `<div class="adc open ${i === ad.ref ? "ref" : ""}" style="${pos}">${i === ad.ref || (ad.sel != null && adOpenNb(ad.sel).includes(i)) ? `<button class="adref" data-ad="ref" data-i="${i}" aria-label="Diese Karte als Bezug">${cardHTML(x.card)}</button>` : cardHTML(x.card)}</div>`;
-    const can = canSel(i);
+    if (x.open) return `<div class="adc open ${refs.includes(i) ? "ref" : ""}" style="${pos}">${cardHTML(x.card)}</div>`;
+    const can = adOpenNb(i).length > 0;
     return `<div class="adc ${i === ad.sel ? "sel" : ""}" style="${pos}">${can ? `<button data-ad="sel" data-i="${i}" aria-label="Diese Karte tippen">${cardHTML(null)}</button>` : `<span class="dim">${cardHTML(null)}</span>`}</div>`;
   }).join("");
-  const who = R && R.who ? S.players.find(p => p.id === R.who) : null, gw = {up: "höher", eq: "gleich", down: "tiefer"}, ge = {up: "higher", eq: "same", down: "lower"};
-  const ref = ad.ref != null ? ad.cells[ad.ref] : null;
+  const who = R && R.who ? S.players.find(p => p.id === R.who) : null;
+  const gw = {up: "höher", eq: "gleich", down: "tiefer", in: "innerhalb", out: "außerhalb"}, ge = {up: "higher", eq: "same", down: "lower", in: "inside", out: "outside"};
+  const cardsTxt = cs => cs.map(c => `${c.r}${SUITS[c.s].s}`).join(" und ");
+  const pile = `<div class="adpile" aria-label="Nachziehstapel, ${ad.deck.length} Karten">${ad.deck.length ? Array.from({length: Math.min(6, Math.ceil(ad.deck.length / 4))}, (_, k) => `<span style="--k:${k}">${cardHTML(null)}</span>`).join("") : ""}<b>${ad.deck.length}</b><small>Stapel</small></div>`;
+  let ask = "";
+  if (ad.sel != null && refs.length) {
+    const n = adChainSet(refs).size;
+    ask = `<div class="adask">${refs.length === 1
+        ? `<p>Ist die Karte <b>höher, gleich oder tiefer</b> als ${cardHTML(ad.cells[refs[0]].card, "sm")}?<br><span class="kcen" lang="en">Higher, same or lower?</span></p>
+           <div class="pxbtn adbtn"><button class="win" data-ad="up">▲ Höher</button><button data-ad="eq">= Gleich</button><button data-ad="down">▼ Tiefer</button></div>`
+        : `<p>Liegt die Karte <b>innerhalb oder außerhalb</b> von ${cardHTML(ad.cells[refs[0]].card, "sm")} und ${cardHTML(ad.cells[refs[1]].card, "sm")}?<br><span class="kcen" lang="en">Inside or outside?</span></p>
+           <div class="pxbtn adbtn"><button class="win" data-ad="in">↔ Innerhalb</button><button data-ad="out">⇹ Außerhalb</button></div>`}
+      <p class="kcmeta">Falsch = ${n} ${n === 1 ? "Schluck" : "Schlucke"} · Wrong = ${n} sip${n === 1 ? "" : "s"}</p></div>`;
+  }
   return `<div class="hrw"><div class="pxhd"><button data-ad="back" aria-label="Zur Spieleübersicht">←</button><h2>Aufdecken</h2>
       <button class="mus" data-ad="music" aria-pressed="${musicOn}">Musik ${musicOn ? "an" : "aus"}</button></div>
     <div class="kcwrap">
-      <div class="adgrid">${grid}</div>
+      <div class="adtable"><div class="adgrid">${grid}</div>${pile}</div>
       <div class="kcside">
         ${ad.done ? `<p class="kcturn">Alle Karten aufgedeckt</p>` : next ? `<p class="kcturn">Am Zug: ${av(next)}<b>${esc(next.name)}</b></p>` : ""}
-        ${ad.sel != null && ref ? `<div class="adask"><p>Ist die gewählte Karte <b>höher, gleich oder tiefer</b> als ${cardHTML(ref.card, "sm")}?<br><span class="kcen" lang="en">Higher, same or lower?</span></p>
-            ${adOpenNb(ad.sel).length > 1 ? `<p class="kchint">Mehrere offene Nachbarn: tipp die offene Karte an, mit der du vergleichen willst.</p>` : ""}
-            <div class="pxbtn adbtn"><button class="win" data-ad="up">▲ Höher</button><button data-ad="eq">= Gleich</button><button data-ad="down">▼ Tiefer</button></div>
-            <p class="kcmeta">Falsch = ${adChain(ad.ref)} ${adChain(ad.ref) === 1 ? "Schluck" : "Schlucke"} · Wrong = ${adChain(ad.ref)} sip${adChain(ad.ref) === 1 ? "" : "s"}</p></div>`
-          : !ad.done ? `<p class="kchint">Tipp eine verdeckte Karte neben einer offenen Karte an.<br><span class="kcen" lang="en">Tap a face-down card next to an open card.</span></p>` : ""}
-        ${R ? `<div class="kclast ${R.ok ? "" : "king"}">${cardHTML(R.card, "big flipped")}<div><small>${who ? esc(who.name) + " sagt " : "Tipp: "}${gw[R.guess]} als ${R.refCard.r}${SUITS[R.refCard.s].s}</small>
+        ${ask || (!ad.done ? `<p class="kchint">Tipp eine verdeckte Karte neben einer offenen Karte an.<br><span class="kcen" lang="en">Tap a face-down card next to an open card.</span></p>` : "")}
+        ${R ? `<div class="kclast ${R.ok ? "" : "king"}">${cardHTML(R.card, "big flipped")}<div><small>${who ? esc(who.name) + " sagt " : "Tipp: "}${gw[R.guess]} (${cardsTxt(R.refs)})</small>
             <h3>${R.ok ? "Richtig!" : `Falsch! ${R.sips} ${R.sips === 1 ? "Schluck" : "Schlucke"} trinken`}</h3>
-            <p class="kcen" lang="en">${R.ok ? "Correct!" : `Wrong! Drink ${R.sips} sip${R.sips === 1 ? "" : "s"}.`} (${ge[R.guess]})</p></div></div>` : ""}
-        <p class="kcmeta">${ad.cells.filter(c => !c.open).length} Karten verdeckt</p>
+            <p class="kcen" lang="en">${R.ok ? "Correct!" : `Wrong! Drink ${R.sips} sip${R.sips === 1 ? "" : "s"}.`} (${ge[R.guess]})</p>
+            ${R.back ? `<p class="kcmeta">${R.back} ${R.back === 1 ? "Karte geht" : "Karten gehen"} zurück in den Stapel und ${R.back === 1 ? "wird" : "werden"} neu verdeckt hingelegt.</p>` : ""}</div></div>` : ""}
+        <p class="kcmeta">${ad.cells.filter(c => !c.open).length} Karten verdeckt · ${ad.deck.length} im Stapel</p>
         <details class="kcrules"><summary>Regeln / Rules</summary><ul>
-          <li>Die vier Ecken liegen offen. Wer dran ist, tippt eine verdeckte Karte direkt neben einer offenen Karte an und sagt: höher, gleich oder tiefer. Ass ist die höchste Karte.</li>
-          <li>Falsch geschätzt: so viele Schlucke trinken, wie offene Karten mit der Vergleichskarte zusammenhängen.</li>
-          <li class="kcen" lang="en">The four corners start face up. On your turn tap a face-down card next to an open one and call higher, same or lower. Ace is high. Wrong call: drink one sip per open card connected to the card you compared with.</li></ul></details>
+          <li>Die vier Ecken liegen immer offen. Wer dran ist, tippt eine verdeckte Karte direkt neben einer offenen an und sagt höher, gleich oder tiefer. Liegt sie zwischen zwei offenen Karten, heißt es innerhalb oder außerhalb. Ass ist die höchste Karte.</li>
+          <li>Falsch geschätzt: so viele Schlucke trinken, wie offene Karten mit der Vergleichskarte zusammenhängen. Danach gehen diese Karten (außer den Ecken) zurück in den Stapel, er wird gemischt, und sie werden verdeckt neu hingelegt.</li>
+          <li class="kcen" lang="en">The four corners always stay face up. Tap a face-down card next to an open one and call higher, same or lower, or inside or outside when it sits between two open cards. Ace is high. Wrong call: drink one sip per connected open card; those cards (except the corners) go back into the deck, which is shuffled, and they are dealt face down again.</li></ul></details>
         <div class="pxbtn"><button data-ad="new">${ad.done ? "Neues Spiel" : "Neu mischen"}</button></div>
       </div>
     </div></div>`;
