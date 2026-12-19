@@ -429,6 +429,7 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 @media(max-width:560px){.adtable{flex-direction:column;align-items:center}}
 .adask{background:#ffffff12;border-radius:14px;padding:12px}.adask p{margin:0 0 8px}.adask .card.sm{display:inline-block;vertical-align:middle;--cw:32px}
 .adbtn button{font-size:16px}
+.adsips{display:grid;gap:4px;font-size:14px}.adsips span{display:flex;align-items:center;gap:8px}.adsips em{margin-left:auto;font-style:normal;font-weight:800;color:var(--yel)}.adsips .av{--s:22px}
 .kclog{margin:0;padding-left:18px;font-size:14px;opacity:.75}
 .kcrules summary{cursor:pointer;font-weight:800}.kcrules ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .watch{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--plum,#2b1d3a);color:#fff;padding:14px max(3vw,12px) 40px}
@@ -752,7 +753,7 @@ const pcol = p => p.color || COLORS[Math.max(0, S.players.indexOf(p)) % COLORS.l
 const G = [["Mario Kart", 3], ["UNO", 2], ["Tischkicker", 3], ["Codenames", 2], ["Smash Bros", 3], ["Jenga", 1], ["Activity", 2], ["Darts", 2]]
   .map(([name, target]) => ({id: uid(), name, target, w: 0, l: 0, pl: {}}));
 // Games playable on this page; each gets its own entry in the game list once
-const MINIS = {pixel: "Pixel", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+const MINIS = {pixel: "Pixel", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker", kings: "Kings Cup", auf: "Aufdecken"};
 G.push({id: uid(), name: "Pixel", target: 2, w: 0, l: 0, pl: {}, mini: "pixel"});
 const D = [["Bier", "Glas"], ["Glühwein", "Tasse"], ["Shot", "Shot"]].map(([name, unit]) => ({id: uid(), name, unit}));
 let S = {players: P, games: G, drinks: D, dc: {}, timer: {dur: 12 * 3600, at: null}, mini: {pixel: {}}, seeded: ["pixel"], history: [], sample: true};
@@ -2940,8 +2941,10 @@ document.addEventListener("keydown", e => {
 $("board").addEventListener("click", e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const {g: id, p: pid, a, v, d: did} = b.dataset;
-  if (a === "playmini") { go("games"); if (b.dataset.m === "pixel" && !mg.on) { hr.on = false; pxAction("open"); } if (b.dataset.m === "horse" && !hr.on) { mg.on = false; rc.on = false; hrOpen(); } if (b.dataset.m === "race" && !rc.on) rcOpen(); if (b.dataset.m === "roll" && !dg.on) dgOpen(); if (b.dataset.m === "mono" && !mo.on) moOpen(); if (b.dataset.m === "poker" && !pk.on) pkOpen(); return; }
+  if (a === "playmini") { go("games"); if (b.dataset.m === "pixel" && !mg.on) { hr.on = false; pxAction("open"); } if (b.dataset.m === "horse" && !hr.on) { mg.on = false; rc.on = false; hrOpen(); } if (b.dataset.m === "race" && !rc.on) rcOpen(); if (b.dataset.m === "roll" && !dg.on) dgOpen(); if (b.dataset.m === "mono" && !mo.on) moOpen(); if (b.dataset.m === "poker" && !pk.on) pkOpen(); if (b.dataset.m === "kings" && !kc.on) { ad.on = false; kcOpen(); } if (b.dataset.m === "auf" && !ad.on) adOpen(); return; }
   if (a === "places") return change(s => { const g = s.games.find(x => x.id === id); if (!g) return;
+    if (b.dataset.m === "kings") { if (kc.places) g.pl = Object.fromEntries(s.players.filter(p => !p.off).map(p => [p.id, kc.places[p.id] || 1])); return; }
+    if (b.dataset.m === "auf") { const act = s.players.filter(p => !p.off), sc = act.map(p => ad.sips[p.id] || 0); g.pl = Object.fromEntries(act.map((p, i) => [p.id, 1 + sc.filter(v => v < sc[i]).length])); return; }
     if (b.dataset.m === "poker") { if (pk.places) g.pl = Object.fromEntries(s.players.filter(p => !p.off).map(p => [p.id, pk.places[p.id] || s.players.length])); return; }
     if (b.dataset.m === "mono") { if (mo.places) g.pl = Object.fromEntries(s.players.filter(p => !p.off).map(p => [p.id, mo.places[p.id] || s.players.length])); return; }
     if (b.dataset.m === "roll") { if (dg.places) g.pl = Object.fromEntries(s.players.filter(p => !p.off).map(p => [p.id, dg.places[p.id] || s.players.filter(p => !p.off).length])); return; }
@@ -3071,7 +3074,7 @@ const KC_EN = {
 const KC_LAST_EN = ["Last king!", "You drink the King's Cup in the middle. Game over."];
 const KC_POUR_EN = "Every turn, pour some of your drink into the cup.";
 const KC_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"];
-const kc = {on: false, cards: [], kings: 0, turn: 0, last: null, log: [], done: false};
+const kc = {on: false, cards: [], kings: 0, turn: 0, last: null, log: [], done: false, places: null};
 function kcDeal() {
   const deck = [];
   for (let s = 0; s < 4; s++) for (const r of KC_RANKS) deck.push({s, r});
@@ -3079,7 +3082,7 @@ function kcDeal() {
   // Lose Ring um den Becher: jede Karte bekommt Winkel, Abstand und Drehung per Zufall
   kc.cards = deck.map((c, i) => { const a = (i / deck.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.35, rad = 24 + Math.random() * 19;
     return {...c, x: Math.round((50 + Math.cos(a) * rad) * 10) / 10, y: Math.round((50 + Math.sin(a) * rad) * 10) / 10, rot: Math.round(a * 180 / Math.PI + 90 + (Math.random() - 0.5) * 70), used: false}; });
-  kc.kings = 0; kc.turn = 0; kc.last = null; kc.log = []; kc.done = false;
+  kc.kings = 0; kc.turn = 0; kc.last = null; kc.log = []; kc.done = false; kc.places = null;
 }
 function kcOpen() { mg.on = false; hr.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; kc.on = true; if (!kc.cards.length || kc.done) kcDeal(); render(); }
 function kcPick(i) {
@@ -3088,7 +3091,8 @@ function kcPick(i) {
   c.used = true; kc.turn++;
   let rule = KC_RULES[c.r];
   let en = KC_EN[c.r];
-  if (c.r === "K") { kc.kings++; if (kc.kings >= 4) { rule = KC_LAST; en = KC_LAST_EN; kc.done = true; } }
+  if (c.r === "K") { kc.kings++; if (kc.kings >= 4) { rule = KC_LAST; en = KC_LAST_EN; kc.done = true;
+    kc.places = Object.fromEntries(pl.map(p => [p.id, 1])); if (who) kc.places[who.id] = pl.length; } }
   kc.last = {s: c.s, r: c.r, t: rule[0], txt: rule[1], et: en[0], etxt: en[1], who: who ? who.id : null, k: kc.kings};
   kc.log.unshift(`${who ? who.name : "Jemand"}: ${c.r}${SUITS[c.s].s} · ${rule[0]}`); kc.log = kc.log.slice(0, 6);
   if (!kc.cards.some(x => !x.used)) kc.done = true;
@@ -3120,7 +3124,7 @@ function kingsBoard() {
         <details class="kcrules"><summary>Alle Regeln / All rules</summary><ul>${KC_RANKS.map(r => `<li><b>${r === "B" ? "Bube" : r === "D" ? "Dame" : r === "K" ? "König" : r === "A" ? "Ass" : r}</b> ${esc(KC_RULES[r][0])}: ${esc(KC_RULES[r][1])}<br><span class="kcen" lang="en">${esc(KC_EN[r][0])}: ${esc(KC_EN[r][1])}</span></li>`).join("")}<li><b>4. König</b> ${esc(KC_LAST[1])}<br><span class="kcen" lang="en">${esc(KC_LAST_EN[1])}</span></li><li><b>Immer</b> ${KC_POUR}<br><span class="kcen" lang="en">${KC_POUR_EN}</span></li></ul></details>
         <div class="pxbtn"><button data-kc="new">${kc.done ? "Neues Spiel" : "Neu mischen"}</button></div>
       </div>
-    </div></div>`;
+    </div>${miniResult("kings", "Plätze übernehmen (wer den Becher trinkt, wird Letzter)", !!kc.places)}</div>`;
 }
 $("board").addEventListener("click", e => { const b = e.target.closest("[data-kc]"); if (!b) return;
   const a = b.dataset.kc;
@@ -3135,7 +3139,7 @@ $("board").addEventListener("click", e => { const b = e.target.closest("[data-kc
 // Innerhalb/Außerhalb: gleich wie eine der beiden Karten zählt als falsch.
 const AD_N = 7, AD_VAL = {B: 11, D: 12, K: 13, A: 14};
 const adVal = r => AD_VAL[r] || +r;
-const ad = {on: false, cells: [], deck: [], turn: 0, sel: null, res: null, done: false};
+const ad = {on: false, cells: [], deck: [], turn: 0, sel: null, res: null, done: false, sips: {}};
 const adIn = (r, c) => r === 0 || c === 0 || r === AD_N - 1 || c === AD_N - 1 || r === (AD_N >> 1) || c === (AD_N >> 1);
 const adCorner = x => (x.r === 0 || x.r === AD_N - 1) && (x.c === 0 || x.c === AD_N - 1);
 function adShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3145,7 +3149,7 @@ function adDeal() {
   adShuffle(deck);
   ad.cells = [];
   for (let r = 0; r < AD_N; r++) for (let c = 0; c < AD_N; c++) if (adIn(r, c)) { const x = {r, c}; x.open = adCorner(x); x.card = deck.pop(); ad.cells.push(x); }
-  ad.deck = deck; ad.turn = 0; ad.sel = null; ad.res = null; ad.done = false;
+  ad.deck = deck; ad.turn = 0; ad.sel = null; ad.res = null; ad.done = false; ad.sips = {};
 }
 const adAt = (r, c) => ad.cells.findIndex(x => x.r === r && x.c === c);
 const adNb = i => { const {r, c} = ad.cells[i]; return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].map(([a, b]) => adAt(a, b)).filter(k => k >= 0); };
@@ -3174,6 +3178,7 @@ function adAction(a, i) {
   const pl = AP(), who = pl.length ? pl[ad.turn % pl.length] : null;
   x.open = true; ad.turn++;
   ad.res = {ok, sips, who: who ? who.id : null, card: x.card, refs: refs.map(k => ad.cells[k].card), guess: a, back: 0};
+  if (!ok && who) ad.sips[who.id] = (ad.sips[who.id] || 0) + sips;
   if (!ok) {
     // Falsch: alle verbundenen offenen Karten (auch die neue) zurück in den Stapel, mischen, verdeckt neu hinlegen. Ecken bleiben offen.
     const back = [...adChainSet([ad.sel])].filter(k => !adCorner(ad.cells[k]));
@@ -3222,13 +3227,14 @@ function aufBoard() {
             <p class="kcen" lang="en">${R.ok ? "Correct!" : `Wrong! Drink ${R.sips} sip${R.sips === 1 ? "" : "s"}.`} (${ge[R.guess]})</p>
             ${R.back ? `<p class="kcmeta">${R.back} ${R.back === 1 ? "Karte geht" : "Karten gehen"} zurück in den Stapel und ${R.back === 1 ? "wird" : "werden"} neu verdeckt hingelegt.</p>` : ""}</div></div>` : ""}
         <p class="kcmeta">${ad.cells.filter(c => !c.open).length} Karten verdeckt · ${ad.deck.length} im Stapel</p>
+        ${pl.length ? `<div class="adsips"><b>Schlucke / Sips</b>${[...pl].sort((a, b) => (ad.sips[a.id] || 0) - (ad.sips[b.id] || 0)).map(p => `<span>${av(p)}${esc(p.name)}<em>${ad.sips[p.id] || 0}</em></span>`).join("")}</div>` : ""}
         <details class="kcrules"><summary>Regeln / Rules</summary><ul>
           <li>Die vier Ecken liegen immer offen. Wer dran ist, tippt eine verdeckte Karte direkt neben einer offenen an und sagt höher, gleich oder tiefer. Liegt sie zwischen zwei offenen Karten, heißt es innerhalb oder außerhalb. Ass ist die höchste Karte.</li>
           <li>Falsch geschätzt: so viele Schlucke trinken, wie offene Karten mit der Vergleichskarte zusammenhängen. Danach gehen diese Karten (außer den Ecken) zurück in den Stapel, er wird gemischt, und sie werden verdeckt neu hingelegt.</li>
           <li class="kcen" lang="en">The four corners always stay face up. Tap a face-down card next to an open one and call higher, same or lower, or inside or outside when it sits between two open cards. Ace is high. Wrong call: drink one sip per connected open card; those cards (except the corners) go back into the deck, which is shuffled, and they are dealt face down again.</li></ul></details>
         <div class="pxbtn"><button data-ad="new">${ad.done ? "Neues Spiel" : "Neu mischen"}</button></div>
       </div>
-    </div></div>`;
+    </div>${miniResult("auf", "Plätze nach Schlucken übernehmen (wenigste gewinnt)", ad.turn > 0)}</div>`;
 }
 $("board").addEventListener("click", e => { const b = e.target.closest("[data-ad]"); if (!b) return;
   const a = b.dataset.ad;
