@@ -319,6 +319,20 @@ input{min-height:44px;border:2px solid var(--line);border-radius:10px;background
 .lane.side .lt::after{display:none}
 .tok,.sc{position:absolute;top:5px;left:calc((100% - var(--cw)) * var(--p) / 6);transition:left .55s cubic-bezier(.3,.8,.4,1);z-index:1}
 .tok.hop{animation:hop2 .55s}.tok.back{animation:back2 .6s}
+/* Rennbahn: Tribüne, Sandbahn mit Rails, Startboxen und Ziellinie */
+.rtrack{background:linear-gradient(#3f8a3a,#2f6f2c);padding:0 12px 10px;overflow:hidden}
+.stand{height:52px;margin:0 -12px 6px;background:repeating-linear-gradient(90deg,#d7263d 0 24px,#fff 24px 48px) top/100% 12px no-repeat,radial-gradient(circle,#ffd7b0 4px,transparent 5px) 0 18px/15px 13px repeat-x,radial-gradient(circle,#c98b5a 4px,transparent 5px) 7px 31px/15px 13px repeat-x,radial-gradient(circle,#f2c7a0 4px,transparent 5px) 3px 44px/15px 13px repeat-x,linear-gradient(#5b4a5e,#3a2f3d);box-shadow:0 4px 0 #ffffff55}
+.dirt{position:relative;margin:4px -12px 0;padding:0 12px;background:radial-gradient(circle,#ffffff14 1px,transparent 1.5px) 0 0/9px 9px,radial-gradient(circle,#5a3a1a22 1px,transparent 1.5px) 4px 5px/11px 11px,linear-gradient(#c99a5f,#b3804a);border-top:5px solid #fff;border-bottom:5px solid #fff;box-shadow:0 -3px 0 #2f6f2c,0 3px 0 #2f6f2c}
+.dirt .lane .lt{border-top:1px solid #ffffff55}.dirt .lane:first-child .lt{border-top:0}.dirt .lane:last-child .lt{border-bottom:0}
+.dirt .lane .ln{display:grid;place-items:center;height:36px;width:30px;margin-right:4px;background:#fff;border-radius:9px;box-shadow:0 2px 0 #0004}
+.dirt .lt::before{content:"";position:absolute;top:3px;bottom:3px;left:-4px;width:calc(var(--cw) + 8px);border:3px solid #e9e9ee;border-left-width:6px;border-radius:4px;background:repeating-linear-gradient(0deg,#00000018 0 6px,transparent 6px 12px);box-sizing:border-box}
+.dirt .lt::after{width:16px;right:calc(var(--cw) / 2 - 8px);background:repeating-conic-gradient(#fff 0 25%,#1b1320 0 50%) 0 0/16px 16px;opacity:1}
+.rail{height:8px;margin:6px -12px 0;background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 40px),linear-gradient(transparent 2px,#fff 2px 5px,transparent 5px)}
+.rtrack .marks{height:26px}
+.rtrack .marks span{top:2px;font-size:12px}
+.rtrack .marks .start,.rtrack .marks .goal{border-radius:6px;padding:2px 0;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #0004}
+.rtrack .marks .start{background:#1f7a4d;color:#fff}
+.rtrack .marks .goal{background:repeating-linear-gradient(45deg,#d7263d 0 6px,#b51f33 6px 12px);color:#fff}
 @keyframes hop2{40%{transform:translateY(-14px) rotate(-6deg)}}
 @keyframes back2{30%{transform:rotate(8deg) translateY(4px)}60%{transform:rotate(-6deg)}}
 .hrside{display:grid;gap:12px}
@@ -383,6 +397,23 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .hmini i{display:block;height:16px;background:var(--yel);border-radius:99px;min-width:8px;transition:width .5s}.hmini .me{box-shadow:0 0 0 3px var(--yel)}
 .joinbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--yel);color:#2b1d3a;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px #0006;font-weight:800}
 .joinbar[hidden]{display:none}.joinbar span{flex:1;min-width:12em}.joinbar button[hidden]{display:none}
+.kcwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:860px){.kcwrap{grid-template-columns:minmax(0,1fr)}}
+.kct{position:relative;aspect-ratio:1;max-width:680px;width:100%;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,#2f7a4c,#1c4a30 70%,#14361f);box-shadow:inset 0 0 0 10px #5a3418,inset 0 0 0 14px #3d230f,0 12px 30px #0006;--cw:clamp(28px,6.4vw,46px)}
+.kcc{position:absolute;padding:0;margin:0;border:0;background:none;min-height:0;transform:translate(-50%,-50%) rotate(var(--r));cursor:pointer;transition:transform .15s}
+.kcc:hover,.kcc:focus-visible{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.18);z-index:3}
+.kcc .card{box-shadow:0 3px 6px #0006}
+.kcmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;width:30%;pointer-events:none}
+.kcmid b{font-size:clamp(11px,1.6vw,15px);white-space:nowrap}
+.kccup{width:100%;height:auto;filter:drop-shadow(0 6px 8px #0007)}
+.kcside{background:#ffffff14;border-radius:18px;padding:16px;display:grid;gap:12px}
+.kcturn{margin:0;display:flex;align-items:center;gap:10px;font-size:20px}.kcturn b{font-size:22px}
+.kchint,.kcmeta{margin:0;opacity:.8;font-weight:700}
+.kclast{display:flex;gap:14px;align-items:flex-start;background:#ffffff12;border-radius:14px;padding:12px;min-height:120px}
+.kclast.king{background:#ffc93c33;box-shadow:0 0 0 2px var(--yel)}
+.kclast h3{margin:2px 0 4px;font-size:24px;color:var(--yel)}.kclast p{margin:0}.kclast small{opacity:.8;font-weight:700}
+.kclog{margin:0;padding-left:18px;font-size:14px;opacity:.75}
+.kcrules summary{cursor:pointer;font-weight:800}.kcrules ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .watch{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--plum,#2b1d3a);color:#fff;padding:14px max(3vw,12px) 40px}
 .watch[hidden]{display:none}
 .wtop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;max-width:1240px;margin:0 auto 14px}
@@ -393,6 +424,7 @@ body.padmode .pad{display:flex;flex-direction:column;height:100dvh;overflow-y:au
 .wtop button{background:var(--yel,#ffc93c);color:#2b1d3a;border-color:var(--yel,#ffc93c)}
 .wbody{max-width:1240px;margin:0 auto;pointer-events:none;user-select:none}
 .wbody img.wcv{display:block;max-width:100%;height:auto}
+.wbody.kclive .kcc{pointer-events:auto;cursor:pointer}
 .wwait{max-width:1240px;margin:40px auto;text-align:center;font-size:20px;font-weight:800;opacity:.85}
 .joinbar button{background:#2b1d3a;color:#fff;border-color:#2b1d3a}.joinbar .jx{background:transparent;color:#2b1d3a;border-color:#2b1d3a55;width:44px;padding:0}
 .pkwrap{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:18px;align-items:start}
@@ -1225,7 +1257,7 @@ function horseBoard() {
   return `<div class="hrw">${head}
     ${winBox}
     <div class="hrgrid">
-      <div class="rtrack">${marks}${sideRow}${lanes}</div>
+      <div class="rtrack"><div class="stand" aria-hidden="true"></div>${marks}${sideRow}<div class="dirt">${lanes}</div><div class="rail" aria-hidden="true"></div></div>
       <div class="hrside">
         <div class="drawn">${hr.drawn ? cardHTML(hr.drawn, "big") : cardHTML(null, "big")}<div><b id="hrDeck">${hr.deck.length}</b><span>Karten im Stapel</span></div></div>
         ${hr.phase === "race" ? `<div class="pxbtn"><button class="win" data-hr="draw">Karte ziehen</button><button data-hr="auto" aria-pressed="${!!hr.auto}">${hr.auto ? "Auto stoppen" : "Automatisch"}</button></div><p class="pxkeys">Leertaste = Karte ziehen</p>` : ""}
@@ -2675,6 +2707,7 @@ function gamesBoard() {
   if (dg.on) return rollBoard();
   if (mo.on) return monoBoard();
   if (pk.on) return pokerBoard();
+  if (kc.on) return kingsBoard();
   if (!mg.on) return `<div class="sum"><div><h2>Spiele</h2><p>Kleine Spiele für zwischendurch, direkt hier auf der Seite.</p></div></div>
     <div class="gcat">
       <article class="gc"><canvas class="gthumb" id="pxThumb" width="240" height="240" aria-hidden="true"></canvas>
@@ -2701,7 +2734,11 @@ function gamesBoard() {
         <rect x="82" y="58" width="18" height="25" rx="3" fill="#b51f33"/><circle cx="100" cy="94" r="7" fill="#d7263d"/><circle cx="100" cy="90" r="7" fill="#2463d6"/><circle cx="100" cy="86" r="7" fill="#ffc93c"/></svg>
         <div><h3>Poker</h3><p>Texas Hold'em am ovalen Tisch mit Dealer. Eigene Karten, Fold, Check, Call, Raise und All-in auf dem Handy.</p>
         <p class="meta2">2–9 Spieler · Spielchips · Handy als Controller</p><button class="win" data-px="poker">Spielen</button></div></article>
-    </div>`;
+      <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#1f5a3a"/>
+        <g fill="#b51f33" stroke="#fff" stroke-width="2"><rect x="18" y="20" width="18" height="25" rx="3" transform="rotate(-25 27 32)"/><rect x="100" y="22" width="18" height="25" rx="3" transform="rotate(30 109 34)"/><rect x="14" y="92" width="18" height="25" rx="3" transform="rotate(20 23 104)"/><rect x="104" y="94" width="18" height="25" rx="3" transform="rotate(-35 113 106)"/><rect x="61" y="8" width="18" height="25" rx="3" transform="rotate(5 70 20)"/><rect x="60" y="108" width="18" height="25" rx="3" transform="rotate(-10 69 120)"/></g>
+        <path d="M48 46h44l-6 52H54z" fill="#ffffff33" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M51 70h38l-3 28H54z" fill="#ffc93c"/></svg>
+        <div><h3>Kings Cup</h3><p>Trinkspiel: 52 verdeckte Karten liegen um den Becher. Wer dran ist, tippt eine Karte an und die Regel erscheint. Wer den vierten König zieht, trinkt den Becher aus.</p>
+        <p class="meta2">52 Karten · ab 2 Spielern · Regeln anpassbar</p><button class="win" data-px="kings">Spielen</button></div></article>    </div>`;
   const list = PA().list, fin = mg.idx >= mg.order.length, it = fin ? null : list[mg.order[mg.idx]];
   const ranked = AP().map(p => ({p, v: S.mini.pixel[p.id] || 0})).sort((a, b) => b.v - a.v);
   return `<div class="px">
@@ -2791,6 +2828,7 @@ setInterval(() => {
 }, 100);
 function pxAction(a, pid) {
   const now = Date.now();
+  if (a === "kings") { kcOpen(); return; }
   if (a === "horse") { mg.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; hrOpen(); return; }
   if (a === "race") { dg.on = false; rcOpen(); return; }
   if (a === "roll") { mo.on = false; dgOpen(); return; }
@@ -2971,13 +3009,90 @@ if (!PAD) getRoom().then(room => { if (!room) return; try { room.on("race", d =>
   const names = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
   $("joinTxt").textContent = `Am Computer läuft gerade ${names[d.game] || "Autorennen"}.`; $("joinBar").hidden = false; }); } catch (e) {} });
 
+// ---------- Kings Cup (Trinkspiel): 52 verdeckte Karten liegen zufällig um den Becher ----------
+// Regeln pro Kartenwert. Zum Anpassen einfach Titel und Text hier ändern.
+const KC_RULES = {
+  A: ["Wasserfall", "Alle fangen gleichzeitig an zu trinken. Keiner hört auf, bevor die Person vor ihm aufgehört hat."],
+  "2": ["Du", "Wähle jemanden, der trinkt."],
+  "3": ["Ich", "Du trinkst."],
+  "4": ["Nase", "Alle fassen sich an die Nase. Wer es als Letztes tut, trinkt."],
+  "5": ["Jungs", "Alle Jungs trinken."],
+  "6": ["Mädels", "Alle Mädels trinken."],
+  "7": ["Himmel", "Alle strecken die Hand nach oben. Wer als Letztes dran ist, trinkt."],
+  "8": ["Partner", "Wähle einen Partner. Er trinkt ab jetzt immer mit dir."],
+  "9": ["Reim", "Wähle ein Wort. Reihum reimt jeder darauf. Wer stockt, trinkt."],
+  "10": ["Kategorie", "Wähle eine Kategorie. Reihum nennt jeder etwas dazu. Wer nichts mehr weiß, trinkt."],
+  B: ["Ich hab noch nie", "Spielt „Ich hab noch nie“. Alle halten 3 Finger hoch. Wer zuerst alle 3 Finger unten hat, trinkt."],
+  D: ["Frage", "Stell jemandem eine Frage. Antwortet die Person, trinkt sie."],
+  K: ["Kings Cup", "Noch nicht der letzte König. Wer den vierten König zieht, trinkt den Becher in der Mitte."]
+};
+const KC_LAST = ["Letzter König!", "Du trinkst den Kings Cup in der Mitte aus. Das Spiel ist vorbei."];
+const KC_POUR = "Bei jedem Zug gießt du etwas von deinem Getränk in den Becher.";
+const KC_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"];
+const kc = {on: false, cards: [], kings: 0, turn: 0, last: null, log: [], done: false};
+function kcDeal() {
+  const deck = [];
+  for (let s = 0; s < 4; s++) for (const r of KC_RANKS) deck.push({s, r});
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  // Lose Ring um den Becher: jede Karte bekommt Winkel, Abstand und Drehung per Zufall
+  kc.cards = deck.map((c, i) => { const a = (i / deck.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.35, rad = 24 + Math.random() * 19;
+    return {...c, x: Math.round((50 + Math.cos(a) * rad) * 10) / 10, y: Math.round((50 + Math.sin(a) * rad) * 10) / 10, rot: Math.round(a * 180 / Math.PI + 90 + (Math.random() - 0.5) * 70), used: false}; });
+  kc.kings = 0; kc.turn = 0; kc.last = null; kc.log = []; kc.done = false;
+}
+function kcOpen() { mg.on = false; hr.on = false; rc.on = false; dg.on = false; mo.on = false; pk.on = false; kc.on = true; if (!kc.cards.length || kc.done) kcDeal(); render(); }
+function kcPick(i) {
+  const c = kc.cards[i]; if (!kc.on || kc.done || !c || c.used) return;
+  const pl = AP(), who = pl.length ? pl[kc.turn % pl.length] : null;
+  c.used = true; kc.turn++;
+  let rule = KC_RULES[c.r];
+  if (c.r === "K") { kc.kings++; if (kc.kings >= 4) { rule = KC_LAST; kc.done = true; } }
+  kc.last = {s: c.s, r: c.r, t: rule[0], txt: rule[1], who: who ? who.id : null, k: kc.kings};
+  kc.log.unshift(`${who ? who.name : "Jemand"}: ${c.r}${SUITS[c.s].s} · ${rule[0]}`); kc.log = kc.log.slice(0, 6);
+  if (!kc.cards.some(x => !x.used)) kc.done = true;
+  if (c.r === "K" && musicOn) try { sfx("win"); } catch (e) {}
+  render();
+}
+function kcCup() {
+  const used = kc.cards.filter(c => c.used).length, f = kc.kings >= 4 ? 1 : Math.min(0.95, used / Math.max(1, kc.cards.length)), top = 132 - 100 * f;
+  return `<svg class="kccup" viewBox="0 0 120 140" aria-label="Becher, ${kc.kings} von 4 Königen"><defs><clipPath id="kcClip"><path d="M14 20h92l-12 112H26z"/></clipPath></defs>
+    <path d="M14 20h92l-12 112H26z" fill="#ffffff22" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="0" y="${top}" width="120" height="140" fill="#ffc93c" clip-path="url(#kcClip)" opacity="${f ? 0.9 : 0}"/>
+    ${f ? `<rect x="0" y="${top}" width="120" height="6" fill="#fff4c8" clip-path="url(#kcClip)"/>` : ""}
+    <path d="M14 20h92" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <text x="60" y="88" text-anchor="middle" font-size="30" font-weight="900" fill="#2b1d3a">${"♛".repeat(kc.kings) || ""}</text></svg>`;
+}
+function kingsBoard() {
+  const pl = AP(), next = pl.length ? pl[kc.turn % pl.length] : null, left = kc.cards.filter(c => !c.used).length, L = kc.last;
+  const who = L && L.who ? S.players.find(p => p.id === L.who) : null;
+  const cards = kc.cards.map((c, i) => c.used ? "" : `<button class="kcc" data-kc="pick" data-i="${i}" style="left:${c.x}%;top:${c.y}%;--r:${c.rot}deg" aria-label="Karte ziehen">${cardHTML(null)}</button>`).join("");
+  return `<div class="hrw"><div class="pxhd"><button data-kc="back" aria-label="Zur Spieleübersicht">←</button><h2>Kings Cup</h2>
+      <button class="mus" data-kc="music" aria-pressed="${musicOn}">Musik ${musicOn ? "an" : "aus"}</button></div>
+    <div class="kcwrap">
+      <div class="kct">${cards}<div class="kcmid">${kcCup()}<b>${kc.kings} von 4 Königen</b></div></div>
+      <div class="kcside">
+        ${kc.done ? `<p class="kcturn">Spiel vorbei</p>` : next ? `<p class="kcturn">Am Zug: ${av(next)}<b>${esc(next.name)}</b></p><p class="kchint">Tipp eine beliebige Karte an. ${KC_POUR}</p>` : `<p class="kchint">Noch keine Spieler. Tipp trotzdem einfach eine Karte an.</p>`}
+        ${L ? `<div class="kclast ${L.r === "K" ? "king" : ""}">${cardHTML({s: L.s, r: L.r}, "big flipped")}<div><small>${who ? esc(who.name) + " hat gezogen" : "Gezogen"}</small><h3>${esc(L.t)}</h3><p>${esc(L.txt)}</p></div></div>` : `<div class="kclast"><p>Wer am Zug ist, tippt eine Karte an. Die Regel erscheint dann hier.</p></div>`}
+        <p class="kcmeta">${left} Karten übrig</p>
+        ${kc.log.length > 1 ? `<ul class="kclog">${kc.log.slice(1).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        <details class="kcrules"><summary>Alle Regeln</summary><ul>${KC_RANKS.map(r => `<li><b>${r === "B" ? "Bube" : r === "D" ? "Dame" : r === "K" ? "König" : r === "A" ? "Ass" : r}</b> ${esc(KC_RULES[r][0])}: ${esc(KC_RULES[r][1])}</li>`).join("")}<li><b>4. König</b> ${esc(KC_LAST[1])}</li><li><b>Immer</b> ${KC_POUR}</li></ul></details>
+        <div class="pxbtn"><button data-kc="new">${kc.done ? "Neues Spiel" : "Neu mischen"}</button></div>
+      </div>
+    </div></div>`;
+}
+$("board").addEventListener("click", e => { const b = e.target.closest("[data-kc]"); if (!b) return;
+  const a = b.dataset.kc;
+  if (a === "pick") kcPick(+b.dataset.i);
+  if (a === "back") { kc.on = false; render(); }
+  if (a === "new") { kcDeal(); render(); }
+  if (a === "music") { musicOn = !musicOn; render(); } });
+
 // ---------- Zuschauen: a game running on one computer is shown live on the other computers ----------
 // The computer running the game sends its game area about twice a second (canvas pictures included)
 // and, for Autorennen and Todesrollen, the positions ten times a second; watchers draw them with the same code.
 const W = {me: Math.random().toString(36).slice(2, 9), host: null, open: false, sent: "", sentAt: 0, cvSent: [], hostOn: false,
   html: "", g: null, st: null, prev: null, raf: 0, seen: {}, dismissed: {}, lastG: {}, cvPics: {}};
-const GNAMES = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
-const curGame = () => rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
+const GNAMES = {kings: "Kings Cup", pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+const curGame = () => kc.on ? "kings" : rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
 const r1 = v => Math.round(v * 10) / 10;
 function wEmit(ev, d) { if (!W.room) return; try { const p = W.room.emit(ev, d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 function wHostView() {
@@ -3029,10 +3144,11 @@ function wClose() {
 }
 function wShow() {
   $("wTitle").innerHTML = W.g ? `<span class="live">LIVE</span>${esc(GNAMES[W.g] || "Spiel")}` : "Zuschauen";
-  const b = $("wBody");
+  const b = $("wBody"); b.classList.toggle("kclive", W.g === "kings");
   if (!W.g) { b.innerHTML = `<p class="wwait">Gerade läuft kein Spiel. Sobald jemand ein Spiel startet, erscheint es hier.</p>`; return; }
   if (b.dataset.html !== W.html) { b.innerHTML = W.html; b.dataset.html = W.html; for (const i in W.cvPics || {}) wPic(i, W.cvPics[i]); }
 }
+function wPicked(e) { const b = e.target.closest(".kcc[data-i]"); if (!b || W.g !== "kings") return; wEmit("kact", {host: W.host, i: +b.dataset.i}); b.style.visibility = "hidden"; }
 function wPic(i, url) { const img = $("wBody").querySelector(`img[data-cv="${i}"]`); if (img && url) img.src = url; }
 function wView(d) {
   if (!d || d.host === W.me) return;
@@ -3074,9 +3190,11 @@ function wLoop(now) {
 }
 $("watchBtn").onclick = () => wOpen($("watchBtn").dataset.host);
 $("wClose").onclick = wClose;
+$("wBody").addEventListener("click", wPicked);
 $("joinX").addEventListener("click", () => { const h = $("watchBtn").dataset.host; if (h) W.dismissed[h] = true; });
 if (!PAD) getRoom().then(room => { if (!room) return; W.room = room;
-  try { room.on("wview", d => wView(unwrap(d))); room.on("wstate", d => wState(unwrap(d))); } catch (e) {}
+  try { room.on("wview", d => wView(unwrap(d))); room.on("wstate", d => wState(unwrap(d)));
+    room.on("kact", d => { d = unwrap(d); if (d && d.host === W.me && kc.on && view === "games") kcPick(+d.i); }); } catch (e) {}
   setInterval(wHostView, 500); setInterval(wHostState, 100); });
 render(); setSync(false, "Verbinde …");
 
