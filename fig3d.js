@@ -651,7 +651,7 @@
     M.resize(); M.start();
   }
 
-  // ---------- Norwegen-Tycoon board in 3D ----------
+  // ---------- Runeterra-Tycoon board in 3D ----------
   let MB = null;
   const DIE_FACE = {1: [0, 0, 0], 6: [Math.PI, 0, 0], 2: [-Math.PI / 2, 0, 0], 5: [Math.PI / 2, 0, 0], 3: [0, 0, Math.PI / 2], 4: [0, 0, -Math.PI / 2]};
   function pipTex(n) {
@@ -673,7 +673,7 @@
     lights(scene);
     const L = art.L, C = art.C, tex = new T.CanvasTexture(art.canvas);
     tex.anisotropy = r.capabilities.getMaxAnisotropy ? r.capabilities.getMaxAnisotropy() : 1;
-    const side = mat(0x7a5232, {flatShading: false, roughness: 0.6}), top = new T.MeshStandardMaterial({map: tex, roughness: 0.9, color: 0xa4a4a4});
+    const side = mat(0x1b2a3a, {flatShading: false, roughness: 0.6}), top = new T.MeshStandardMaterial({map: tex, roughness: 0.9, color: 0xa4a4a4});
     const board = new T.Mesh(new T.BoxGeometry(L, 0.35, L), [side, side, top, side, side, side]);
     board.position.y = -0.175; board.receiveShadow = true; scene.add(board);
     const table = new T.Mesh(new T.CircleGeometry(L * 1.4, 48), new T.ShadowMaterial({opacity: 0.3}));

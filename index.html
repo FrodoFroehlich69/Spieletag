@@ -516,7 +516,7 @@ button.sending{animation:sendp .6s ease-in-out infinite alternate}@keyframes sen
 .tcd canvas{grid-row:1/3;width:48px;height:48px;margin-left:6px}.tcd b{font-size:17px}.tcd small{color:#5b5363;font-weight:700}
 .tprice{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;gap:6px;align-items:center}.tprice button{color:var(--ink);padding:0}.tprice output{font-family:"Lilita One";font-size:26px;color:var(--yel);text-align:center;min-width:4.5em}
 .mwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
-.mboard{display:grid;grid-template-columns:1.55fr repeat(9,1fr) 1.55fr;grid-template-rows:1.55fr repeat(9,1fr) 1.55fr;aspect-ratio:1;width:100%;max-width:min(880px,calc(100vh - 120px));background:#cfe6d2;border:3px solid #1b1320;color:#1b1320;font-size:clamp(6px,.85vw,10.5px);line-height:1.1}
+.mboard{display:grid;grid-template-columns:1.55fr repeat(9,1fr) 1.55fr;grid-template-rows:1.55fr repeat(9,1fr) 1.55fr;aspect-ratio:1;width:100%;max-width:min(880px,calc(100vh - 120px));background:radial-gradient(circle,#2f6b3a,#173d22);border:3px solid #1b1320;color:#1b1320;font-size:clamp(6px,.85vw,10.5px);line-height:1.1}
 .mc{position:relative;background:#f6f3ea;border:1px solid #1b1320;display:flex;overflow:hidden;min-width:0;min-height:0}
 .mc.b{flex-direction:column}.mc.t{flex-direction:column-reverse}.mc.l{flex-direction:row-reverse}.mc.r{flex-direction:row}
 .mbar{flex:0 0 22%;border-bottom:1px solid #1b1320}.mc.t .mbar{border:0;border-top:1px solid #1b1320}.mc.l .mbar{border:0;border-left:1px solid #1b1320}.mc.r .mbar{border:0;border-right:1px solid #1b1320}
@@ -531,7 +531,7 @@ button.sending{animation:sendp .6s ease-in-out infinite alternate}@keyframes sen
 .tok2{width:clamp(12px,1.5vw,20px);height:clamp(12px,1.5vw,20px);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0008;color:#fff;font-size:clamp(7px,.8vw,10px);font-weight:800;display:grid;place-items:center}
 .tok2.cur{outline:2px solid #ffc93c;animation:hop2 .9s infinite}
 .mcenter{grid-row:2/11;grid-column:2/11;display:grid;place-items:center;align-content:center;gap:clamp(6px,1.4vw,16px);padding:4%;text-align:center}
-.mtitle{font-family:"Lilita One";font-size:clamp(22px,4.4vw,56px);line-height:.95;color:#d7263d;letter-spacing:.02em;text-shadow:3px 3px 0 #00205b}
+.mtitle{font-family:"Lilita One";font-size:clamp(22px,4.4vw,56px);line-height:.95;color:#c8aa6e;letter-spacing:.02em;text-shadow:3px 3px 0 #0a1428}
 .mdice{display:flex;gap:12px}
 .die{width:clamp(34px,5vw,60px);aspect-ratio:1;background:#fff;border-radius:18%;box-shadow:0 3px 0 #0003,0 0 0 2px #1b1320;display:grid;grid-template-columns:repeat(3,1fr);padding:12%;gap:6%}
 .die i{border-radius:50%}.die i.on{background:#1b1320}
@@ -753,7 +753,7 @@ const pcol = p => p.color || COLORS[Math.max(0, S.players.indexOf(p)) % COLORS.l
 const G = [["Mario Kart", 3], ["UNO", 2], ["Tischkicker", 3], ["Codenames", 2], ["Smash Bros", 3], ["Jenga", 1], ["Activity", 2], ["Darts", 2]]
   .map(([name, target]) => ({id: uid(), name, target, w: 0, l: 0, pl: {}}));
 // Games playable on this page; each gets its own entry in the game list once
-const MINIS = {pixel: "Pixel", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker", kings: "Kings Cup", auf: "Aufdecken"};
+const MINIS = {pixel: "Pixel", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Runeterra-Tycoon", poker: "Poker", kings: "Kings Cup", auf: "Aufdecken"};
 G.push({id: uid(), name: "Pixel", target: 2, w: 0, l: 0, pl: {}, mini: "pixel"});
 const D = [["Bier", "Glas"], ["Glühwein", "Tasse"], ["Shot", "Shot"]].map(([name, unit]) => ({id: uid(), name, unit}));
 let S = {players: P, games: G, drinks: D, dc: {}, timer: {dur: 12 * 3600, at: null}, mini: {pixel: {}}, seeded: ["pixel"], history: [], sample: true};
@@ -827,6 +827,7 @@ function histBoard() {
       </article>`; }).join("")}</div>` : `<div class="empty">Noch keine Durchläufe gespeichert.</div>`}`;
 }
 function ensureMini() {
+  if (S.games.some(g => g.mini === "mono" && g.name === "Norwegen-Tycoon")) change(s => s.games.forEach(g => { if (g.mini === "mono" && g.name === "Norwegen-Tycoon") g.name = "Runeterra-Tycoon"; }));
   const miss = Object.keys(MINIS).filter(k => !S.seeded.includes(k));
   if (miss.length) change(s => miss.forEach(k => { s.seeded.push(k);
     if (!s.games.some(g => g.mini === k)) s.games.push({id: uid(), name: MINIS[k], target: 2, w: 0, l: 0, pl: {}, mini: k}); }));
@@ -1429,10 +1430,23 @@ function enterPad() { if (PAD) return; PAD = true; $("joinBar").hidden = true; p
 function leavePad() { PAD = false; document.body.classList.remove("padmode"); clearInterval(padS.timer); history.replaceState(null, "", "#uebersicht"); location.reload(); }
 const PAD_URL = (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/4m9MN4tygETMh2nREiMJDa") + "#lenkrad";
 const TW = 1000, TH = 620, TRW = 84, LAPS = 2, NS = 600;
-// Oval centre line starting at the bottom middle (start/finish), driven clockwise on screen
-const TRACK = Array.from({length: NS}, (_, i) => { const t = Math.PI / 2 + i / NS * Math.PI * 2; return [500 + 400 * Math.cos(t), 310 + 236 * Math.sin(t)]; });
-// Four gates every car must pass in order before the finish line counts a lap
-const GATES = [0.2, 0.4, 0.6, 0.8].map(f => Math.round(f * NS));
+// Figure-8 centre line: two loops joined by straights that cross in the middle.
+// Start/finish is at the bottom of the left loop; evenly resampled to NS points.
+const RC_LOOPS = [[290, 310], [710, 310]], RC_R = 170;
+const TRACK = (() => {
+  const [L, R] = RC_LOOPS, r = RC_R, O = [500, 310], d = R[0] - O[0], tl = Math.sqrt(d * d - r * r), ph = Math.asin(r / d), raw = [];
+  const arc = (c, a0, a1) => { const n = Math.ceil(Math.abs(a1 - a0) * r / 3); for (let k = 0; k < n; k++) { const a = a0 + (a1 - a0) * k / n; raw.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } };
+  const line = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); for (let k = 0; k < n; k++) raw.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); };
+  const tp = s => [O[0] + tl * Math.cos(ph), O[1] + s * tl * Math.sin(ph)], tq = s => [O[0] - tl * Math.cos(ph), O[1] + s * tl * Math.sin(ph)];
+  const aL = Math.PI / 2 - ph; // angle of the tangent points seen from each loop centre
+  arc(L, Math.PI / 2, 2 * Math.PI - aL); line(tq(-1), tp(1)); arc(R, Math.PI - aL, -Math.PI + aL); line(tp(-1), tq(1)); arc(L, aL, Math.PI / 2);
+  const len = [0]; for (let k = 1; k <= raw.length; k++) { const p = raw[k - 1], q = raw[k % raw.length]; len.push(len[k - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
+  const total = len[raw.length], out = []; let j = 0;
+  for (let i = 0; i < NS; i++) { const s = i / NS * total; while (len[j + 1] < s) j++; const p = raw[j], q = raw[(j + 1) % raw.length], f = (s - len[j]) / ((len[j + 1] - len[j]) || 1); out.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); }
+  return out;
+})();
+// Four gates every car must pass in order before the finish line counts a lap (two on each loop)
+const GATES = [0.17, 0.5, 0.68, 0.95].map(f => Math.round(f * NS));
 const KEYS = {arrows: {l: "ArrowLeft", r: "ArrowRight", g: "ArrowUp", label: "Pfeiltasten"}, wasd: {l: "a", r: "d", g: "w", label: "A / D / W"}};
 const rc = {on: false, phase: "lobby", cars: [], inputs: {}, kb: {}, keys: {}, countAt: 0, startAt: 0, places: null, raf: 0, room: null, lastEmit: 0};
 let roomP = null;
@@ -1514,7 +1528,7 @@ function raceBoard() {
         <p class="err" id="rcErr"></p></div>
     </div></div>`;
   return `<div class="hrw">${head}
-    <div class="rcwrap"><canvas id="rcCv" width="${TW}" height="${TH}" aria-label="Rundstrecke mit vier Toren"></canvas></div>
+    <div class="rcwrap"><canvas id="rcCv" width="${TW}" height="${TH}" aria-label="Achter-Strecke mit vier Toren"></canvas></div>
     ${rc.phase === "done" ? `<div class="pxbtn" style="margin-top:12px"><button class="win" data-rc="again">Neues Rennen</button></div>${miniResult("race", "Plätze aus dem Rennen übernehmen", true)}` : `<div class="pxbtn" style="margin-top:12px"><button data-rc="abort">Rennen abbrechen</button></div>`}</div>`;
 }
 function rcLobbyRows() {
@@ -1625,7 +1639,7 @@ function rcDraw(now) {
     x.fillStyle = "rgba(255,201,60,.28)"; x.fillRect(-4, -w, 8, w * 2);
     x.fillStyle = "#ffc93c"; x.fillRect(-3, -w - 6, 6, 10); x.fillRect(-3, w - 4, 6, 10);
     x.restore();
-    const ux = gx - 500, uy = gy - 310, ul = Math.hypot(ux, uy) || 1, lx = gx + ux / ul * (w + 22), ly = gy + uy / ul * (w + 22);
+    const lc = RC_LOOPS[gx < 500 ? 0 : 1], ux = gx - lc[0], uy = gy - lc[1], ul = Math.hypot(ux, uy) || 1, lx = gx + ux / ul * (w + 22), ly = gy + uy / ul * (w + 22);
     x.fillStyle = "#ffc93c"; x.beginPath(); x.arc(lx, ly, 15, 0, 7); x.fill();
     x.fillStyle = "#2b1d3a"; x.font = "bold 18px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(String(k + 1), lx, ly + 6);
   });
@@ -1890,24 +1904,24 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => { dg.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
 
-// ---------- Mini game: "Norwegen-Tycoon" (property trading board, Norway edition) ----------
-const MGRP = [["Bodø", "#955436"], ["Tromsø", "#aae0fa"], ["Ålesund", "#d93a96"], ["Kristiansand", "#f7941d"], ["Stavanger", "#ed1b24"], ["Trondheim", "#fef200"], ["Bergen", "#1fb25a"], ["Oslo", "#0072bb"]];
+// ---------- Mini game: "Runeterra-Tycoon" (property trading board, League of Legends regions) ----------
+const MGRP = [["Bandle City", "#9b6b3d"], ["Ixtal", "#1fa39a"], ["Zaun", "#7cb342"], ["Piltover", "#e7b84a"], ["Ionia", "#e46aa5"], ["Freljord", "#9fd8f0"], ["Noxus", "#c62828"], ["Demacia", "#2f6fc0"]];
 const P_ = (g, n, p, r) => ({t: "prop", g, n, p, r});
 const MF = [
-  {t: "go", n: "Start", s: "200 kr bei jedem Vorbeiziehen"}, P_(0, "Saltstraumen", 60, 2), {t: "cc", n: "Dugnad"}, P_(0, "Bodø Domkirke", 60, 4), {t: "tax", n: "Vermögenssteuer", a: 200},
-  {t: "rail", n: "Bodø stasjon", p: 200}, P_(1, "Ishavskatedralen", 100, 6), {t: "ch", n: "Ereignis"}, P_(1, "Fjellheisen", 100, 6), P_(1, "Polaria", 120, 8),
-  {t: "jail", n: "Gefängnis", s: "Nur zu Besuch"}, P_(2, "Fjellstua Aksla", 140, 10), {t: "util", n: "Vemork Wasserkraft", p: 150}, P_(2, "Jugendstilsenteret", 140, 10), P_(2, "Atlanterhavsparken", 160, 12),
-  {t: "rail", n: "Trondheim S", p: 200}, P_(3, "Dyreparken", 180, 14), {t: "cc", n: "Dugnad"}, P_(3, "Fiskebrygga", 180, 14), P_(3, "Kilden", 200, 16),
-  {t: "free", n: "Hytte", s: "Frei parken"}, P_(4, "Gamle Stavanger", 220, 18), {t: "ch", n: "Ereignis"}, P_(4, "Norsk Oljemuseum", 220, 18), P_(4, "Preikestolen", 240, 20),
-  {t: "rail", n: "Bergen stasjon", p: 200}, P_(5, "Bakklandet", 260, 22), P_(5, "Stiftsgården", 260, 22), {t: "util", n: "Ekofisk Ölfeld", p: 150}, P_(5, "Nidarosdomen", 280, 24),
-  {t: "gojail", n: "Ab ins Gefängnis"}, P_(6, "Fisketorget", 300, 26), P_(6, "Fløyen", 300, 26), {t: "cc", n: "Dugnad"}, P_(6, "Bryggen", 320, 28),
-  {t: "rail", n: "Oslo S", p: 200}, {t: "ch", n: "Ereignis"}, P_(7, "Operahuset", 350, 35), {t: "tax", n: "Bompenger", a: 100}, P_(7, "Holmenkollen", 400, 50)
+  {t: "go", n: "Nexus", s: "200 Gold bei jedem Vorbeiziehen"}, P_(0, "Yordle-Tor", 60, 2), {t: "cc", n: "Teamkasse"}, P_(0, "Bandle-Akademie", 60, 4), {t: "tax", n: "Item-Shop", a: 200},
+  {t: "rail", n: "Top Lane", p: 200}, P_(1, "Ixaocan", 100, 6), {t: "ch", n: "Rift-Ereignis"}, P_(1, "Dschungeltempel", 100, 6), P_(1, "Elementar-Garten", 120, 8),
+  {t: "jail", n: "Stillwater Hold", s: "Nur zu Besuch"}, P_(2, "Die Grube", 140, 10), {t: "util", n: "Drache", p: 150}, P_(2, "Grauer Dunst", 140, 10), P_(2, "Chem-Baron-Markt", 160, 12),
+  {t: "rail", n: "Mid Lane", p: 200}, P_(3, "Sonnentore", 180, 14), {t: "cc", n: "Teamkasse"}, P_(3, "Ratshalle", 180, 14), P_(3, "Hextech-Akademie", 200, 16),
+  {t: "free", n: "Brunnen", s: "Frei parken"}, P_(4, "Placidium von Navori", 220, 18), {t: "ch", n: "Rift-Ereignis"}, P_(4, "Kinkou-Tempel", 220, 18), P_(4, "Schattenorden", 240, 20),
+  {t: "rail", n: "Dschungel", p: 200}, P_(5, "Rakelstake", 260, 22), P_(5, "Frostwacht", 260, 22), {t: "util", n: "Baron Nashor", p: 150}, P_(5, "Heulender Abgrund", 280, 24),
+  {t: "gojail", n: "Ab nach Stillwater"}, P_(6, "Noxkraya-Arena", 300, 26), P_(6, "Rabenhorst", 300, 26), {t: "cc", n: "Teamkasse"}, P_(6, "Unsterbliche Bastion", 320, 28),
+  {t: "rail", n: "Bot Lane", p: 200}, {t: "ch", n: "Rift-Ereignis"}, P_(7, "Halle der Tapferen", 350, 35), {t: "tax", n: "Turm-Beschuss", a: 100}, P_(7, "Hauptstadt Demacia", 400, 50)
 ];
 const CARDS = {
-  ch: [["Rücke vor bis Start.", {to: 0}], ["Fahre nach Holmenkollen.", {to: 39}], ["Fahre zum nächsten Bahnhof.", {rail: 1}], ["Sieg beim Skispringen: Du erhältst 150 kr.", {m: 150}],
-    ["Zu schnell im Tunnel: Zahle 15 kr.", {m: -15}], ["Gehe ins Gefängnis.", {jail: 1}], ["Gehe 3 Felder zurück.", {back: 3}], ["Fahre nach Bryggen in Bergen.", {to: 34}], ["Nordlicht-Tour verkauft: Du erhältst 50 kr.", {m: 50}]],
-  cc: [["Dugnad im Verein: Du erhältst 50 kr.", {m: 50}], ["Zahnarztrechnung: Zahle 50 kr.", {m: -50}], ["Steuerrückzahlung: Du erhältst 20 kr.", {m: 20}], ["Geburtstag! Jeder gibt dir 10 kr.", {each: 10}],
-    ["Erbschaft von Tante Solveig: 100 kr.", {m: 100}], ["Hüttenmiete fällig: Zahle 100 kr.", {m: -100}], ["Gehe ins Gefängnis.", {jail: 1}], ["Rücke vor bis Start.", {to: 0}]]
+  ch: [["Recall! Zurück zum Nexus.", {to: 0}], ["Teleport nach Hauptstadt Demacia.", {to: 39}], ["Ab auf die nächste Lane.", {rail: 1}], ["Pentakill! Du erhältst 150 Gold.", {m: 150}],
+    ["Vom Turm erwischt: Zahle 15 Gold.", {m: -15}], ["Gehe nach Stillwater Hold.", {jail: 1}], ["Rückzug: Gehe 3 Felder zurück.", {back: 3}], ["Flash zur Unsterblichen Bastion in Noxus.", {to: 34}], ["First Blood: Du erhältst 50 Gold.", {m: 50}]],
+  cc: [["Assist bekommen: Du erhältst 50 Gold.", {m: 50}], ["Kontrollauge gekauft: Zahle 50 Gold.", {m: -50}], ["Minions gefarmt: Du erhältst 20 Gold.", {m: 20}], ["Geburtstag! Jeder gibt dir 10 Gold.", {each: 10}],
+    ["Drachen-Seele geholt: 100 Gold.", {m: 100}], ["Neues Skin gekauft: Zahle 100 Gold.", {m: -100}], ["Gehe nach Stillwater Hold.", {jail: 1}], ["Recall! Zurück zum Nexus.", {to: 0}]]
 };
 const mo = {on: false, phase: "lobby", pl: [], own: {}, h: {}, turn: 0, dice: [1, 1], dbl: 0, jt: 0, again: false, debt: null, log: [], buy: null, seq: {}, rolling: false, sel: {}, card: null, trade: null, moods: {}};
 let moCont = null; // what to do once a player in debt has paid (not saved)
@@ -1940,7 +1954,7 @@ function paintIcons(root) {
 }
 const icFor = i => window.TycoonArt ? TycoonArt.iconFor(MF[i]) : "";
 const moMood = (pid, m) => { mo.moods[pid] = {m, t: Date.now()}; };
-const kr = n => `${n.toLocaleString("de-DE")} kr`;
+const kr = n => `${n.toLocaleString("de-DE")} Gold`;
 const moCur = () => mo.pl[mo.turn];
 const moP = pid => mo.pl.find(p => p.pid === pid);
 function moSave() { try { const {on, ...rest} = mo; localStorage.setItem("spieletag-mono", JSON.stringify(rest)); } catch (e) {} }
@@ -2027,9 +2041,9 @@ function moAfterRoll(p) {
     if (dbl) { p.jail = 0; mo.jt = 0; moLog(`${p.name} kommt mit dem Pasch frei.`); sfxMono("buy"); moMood(p.pid, "up"); return moWalk(p, a + b, () => moLand(p, false)); }
     mo.jt++;
     if (mo.jt < 3) { moLog(`Kein Pasch (Versuch ${mo.jt}/3).`); mo.phase = "jail"; moSave(); render(); return; }
-    moLog(`${p.name} bleibt im Gefängnis.`); moMood(p.pid, "down"); return moFinish(false);
+    moLog(`${p.name} bleibt in Stillwater Hold.`); moMood(p.pid, "down"); return moFinish(false);
   }
-  if (dbl) { mo.dbl++; if (mo.dbl >= 3) { moLog(`Dritter Pasch: ${p.name} muss ins Gefängnis.`); moJail(p); return moFinish(false); } }
+  if (dbl) { mo.dbl++; if (mo.dbl >= 3) { moLog(`Dritter Pasch: ${p.name} muss nach Stillwater Hold.`); moJail(p); return moFinish(false); } }
   moWalk(p, a + b, () => moLand(p, dbl));
 }
 function moWalk(p, steps, done, back) {
@@ -2037,7 +2051,7 @@ function moWalk(p, steps, done, back) {
   const step = () => {
     if (k >= steps) return done();
     p.pos = (p.pos + (back ? 39 : 1)) % 40; k++;
-    if (!back && p.pos === 0) { p.money += 200; moLog(`${p.name} zieht über Start: +200 kr.`); }
+    if (!back && p.pos === 0) { p.money += 200; moLog(`${p.name} zieht über Start: +200 Gold.`); }
     sfxMono("step"); moTokens(); setTimeout(step, 170);
   };
   step();
@@ -2045,7 +2059,7 @@ function moWalk(p, steps, done, back) {
 function moJail(p) { p.pos = 10; p.jail = 1; mo.dbl = 0; moTokens(); sfxMono("pay"); moMood(p.pid, "down"); }
 function moJailPay(pid) {
   const p = moCur(); if (!p || mo.phase !== "jail" || !p.jail || mo.rolling || (pid && p.pid !== pid) || p.money < 50) return;
-  p.money -= 50; p.jail = 0; mo.jt = 0; mo.phase = "roll"; moLog(`${p.name} zahlt 50 kr und ist frei.`); sfxMono("buy"); moSave(); render();
+  p.money -= 50; p.jail = 0; mo.jt = 0; mo.phase = "roll"; moLog(`${p.name} zahlt 50 Gold und ist frei.`); sfxMono("buy"); moSave(); render();
 }
 function moEndTurn(pid) { const p = moCur(); if (!p || mo.phase !== "end" || (pid && p.pid !== pid)) return; moNext(mo.again); }
 // Building and selling
@@ -2081,7 +2095,7 @@ function moLand(p, again) {
       const rent = rentOf(i, o); moPay(p, rent, o); moLog(`${p.name} zahlt ${kr(rent)} Miete an ${o.name}.`); sfxMono("pay"); moMood(p.pid, "down"); moMood(o.pid, "up");
     }
   } else if (f.t === "tax") { moPay(p, f.a); moLog(`${p.name} zahlt ${f.n}: ${kr(f.a)}.`); sfxMono("pay"); }
-  else if (f.t === "gojail") { moLog(`${p.name} muss ins Gefängnis.`); moJail(p); return moFinish(false); }
+  else if (f.t === "gojail") { moLog(`${p.name} muss nach Stillwater Hold.`); moJail(p); return moFinish(false); }
   else if (f.t === "ch" || f.t === "cc") {
     const [txt, e] = CARDS[f.t][Math.floor(Math.random() * CARDS[f.t].length)];
     mo.card = {k: f.n, txt}; moLog(`${f.n}: ${txt}`); sfxMono("card");
@@ -2146,7 +2160,7 @@ function moCell(i) {
   const bar = f.t === "prop" ? `<span class="mbar" style="background:${MGRP[f.g][1]}"></span>` : "";
   const ICO = {rail: `<svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2.5l-2-3h-5l-2 3H5l2-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 3v5h10V6zm1 8a1.5 1.5 0 1 0 0 .01zm8 0a1.5 1.5 0 1 0 0 .01z"/></svg>`,
     drop: `<svg viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>`, oil: `<svg viewBox="0 0 24 24"><path d="M11 2h2l1 6h3l3 14h-3l-.7-3H7.7L7 22H4L7 8h3zm-2.6 14h7.2l-1.1-5H9.5z"/></svg>`};
-  const icon = {rail: ICO.rail, util: f.n.startsWith("Vemork") ? ICO.drop : ICO.oil, ch: "?", cc: "♥", tax: "kr", go: "→", jail: "▦", free: "⌂", gojail: "⚑"}[f.t] || "";
+  const icon = {rail: ICO.rail, util: f.n.startsWith("Drache") ? ICO.drop : ICO.oil, ch: "?", cc: "♥", tax: "G", go: "→", jail: "▦", free: "⌂", gojail: "⚑"}[f.t] || "";
   return `<div class="mc ${side} ${corner ? "corner" : ""} t-${f.t}" style="grid-row:${row};grid-column:${col}">${bar}
     <div class="mtx">${f.t === "prop" ? `<small>${esc(MGRP[f.g][0])}</small>` : ""}<b>${esc(f.n)}</b>${f.t !== "prop" && icon ? `<em class="mic">${icon}</em>` : ""}${f.s ? `<small>${esc(f.s)}</small>` : ""}${f.p ? `<span class="mp">${kr(f.p)}</span>` : f.a ? `<span class="mp">${kr(f.a)}</span>` : ""}</div>
     ${o ? `<span class="mown" style="background:${o.color}" title="Besitzer: ${esc(o.name)}"></span>` : ""}${mo.h[i] ? `<span class="mhs ${mo.h[i] === 5 ? "hot" : ""}" title="${bldName(mo.h[i])}">${mo.h[i] === 5 ? "H" : "⌂".repeat(mo.h[i])}</span>` : ""}<div class="toks" id="mt${i}"></div></div>`;
@@ -2183,7 +2197,7 @@ function moSellList(p, attr, own, h) {
     return `<div class="mbr"><span class="mbc" style="background:${f.t === "prop" ? MGRP[f.g][1] : "#cfd6de"}"></span><span>${esc(f.n)}<small>${n ? bldName(n) : `Wert ${kr(f.p)}`}</small></span>${btn}</div>`; }).join("");
 }
 function monoBoard() {
-  const head = `<div class="pxhd"><button data-mo="back" aria-label="Zur Spieleübersicht">←</button><h2>Norwegen-Tycoon</h2>
+  const head = `<div class="pxhd"><button data-mo="back" aria-label="Zur Spieleübersicht">←</button><h2>Runeterra-Tycoon</h2>
     <button class="mus" data-mo="music" aria-pressed="${musicOn}">Musik ${musicOn ? "an" : "aus"}</button></div>`;
   if (mo.phase === "lobby") { const sv = moSaved();
     return `<div class="hrw">${head}<div class="lobby">
@@ -2191,7 +2205,7 @@ function monoBoard() {
       <div><h3 class="pxpt" style="margin-top:0">Wer spielt mit?</h3>
         <div class="pxlist">${AP().map(p => `<div class="pxrow rcr">${av(p)}<span>${esc(p.name)}</span><em class="${online(p.id) ? "on" : ""}">${online(p.id) ? "Handy verbunden" : "ohne Handy"}</em>
           <button data-mo="sel" data-p="${esc(p.id)}" aria-pressed="${!!mo.sel[p.id]}">${mo.sel[p.id] ? "Spielt mit ✓" : "Spielt nicht"}</button></div>`).join("")}</div>
-        <p class="pxkeys">Regeln: Jeder startet mit 1.500 kr. Würfeln, ziehen, freie Orte kaufen, Miete kassieren. Eine ganze Stadt besitzen verdoppelt die Miete und erlaubt Herbergen (bis zu vier, dann ein Hotel). Über Start gibt es 200 kr. Im Gefängnis: 50 kr zahlen oder bis zu dreimal auf einen Pasch würfeln. Wer nicht zahlen kann, verkauft Gebäude oder Grundstücke zum halben Preis an die Bank. Wer gar nichts mehr hat, scheidet aus. Am Ende gewinnt das größte Vermögen.</p>
+        <p class="pxkeys">Regeln: Jeder startet mit 1.500 Gold. Würfeln, ziehen, freie Orte kaufen, Miete kassieren. Eine ganze Region besitzen verdoppelt die Miete und erlaubt Herbergen (bis zu vier, dann ein Hotel). Über Start gibt es 200 Gold. Im Gefängnis: 50 Gold zahlen oder bis zu dreimal auf einen Pasch würfeln. Wer nicht zahlen kann, verkauft Gebäude oder Grundstücke zum halben Preis an die Bank. Wer gar nichts mehr hat, scheidet aus. Am Ende gewinnt das größte Vermögen.</p>
         <p class="pxkeys">Wer kein Handy verbunden hat, würfelt und kauft über die Buttons am Computer.</p>
         <div class="pxbtn" style="margin-top:12px"><button class="win" data-mo="start">Neues Spiel starten</button>${sv ? `<button data-mo="resume">Letztes Spiel fortsetzen</button>` : ""}</div>
         <p class="err" id="moErr"></p></div></div></div>`; }
@@ -2202,12 +2216,12 @@ function monoBoard() {
           <b>Handel: ${esc(f.n)}</b><small>${t.dir === "sell" ? `${esc(a.name)} verkauft an ${esc(z.name)}` : `${esc(a.name)} kauft von ${esc(z.name)}`} · ${kr(t.price)}</small>
           <div class="pxbtn"><button class="win" data-mo="tacc">Annehmen</button><button data-mo="tdec">Ablehnen</button><button data-mo="tcan">Zurückziehen</button></div>
           <p class="pxkeys">${esc(z.name)} entscheidet am Handy oder hier.</p></div>`; })()
-    : mo.phase === "buy" ? `<div class="mbuy"><span class="mbar2" style="background:${bf.t === "prop" ? MGRP[bf.g][1] : "#ccc"}"></span><canvas class="mic2" width="96" height="96" data-ic="${icFor(b.i)}" aria-hidden="true"></canvas><b>${esc(bf.n)}</b><small>${bf.t === "prop" ? esc(MGRP[bf.g][0]) : bf.t === "rail" ? "Bahnhof" : "Werk"} · ${kr(bf.p)}</small>
+    : mo.phase === "buy" ? `<div class="mbuy"><span class="mbar2" style="background:${bf.t === "prop" ? MGRP[bf.g][1] : "#ccc"}"></span><canvas class="mic2" width="96" height="96" data-ic="${icFor(b.i)}" aria-hidden="true"></canvas><b>${esc(bf.n)}</b><small>${bf.t === "prop" ? esc(MGRP[bf.g][0]) : bf.t === "rail" ? "Lane" : "Monster"} · ${kr(bf.p)}</small>
         <div class="pxbtn"><button class="win" data-mo="buy">Kaufen</button><button data-mo="skip">Nicht kaufen</button></div><p class="pxkeys">${esc(moP(b.pid).name)} entscheidet, am Handy oder hier.</p></div>`
     : mo.phase === "debt" ? (() => { const p = moP(mo.debt.pid);
         return `<div class="mbuy mdebt"><b>${esc(p.name)} fehlen ${kr(-p.money)}</b><small>Verkaufen bis der Kontostand wieder bei 0 ist. Grundstücke bringen die Hälfte des Kaufpreises.</small>
           <div class="mdl">${moSellList(p, "mo")}</div><div class="pxbtn"><button data-mo="giveup">Aufgeben</button></div><p class="pxkeys">${esc(p.name)} entscheidet am Handy oder hier.</p></div>`; })()
-    : mo.phase === "jail" ? `<div class="pxbtn"><button class="win" data-mo="roll">Pasch würfeln (${mo.jt + 1}/3)</button><button data-mo="jpay" ${cur.money < 50 ? "disabled" : ""}>50 kr zahlen</button></div><p class="pxkeys">${esc(cur.name)} sitzt im Gefängnis: freikaufen oder bis zu dreimal würfeln.</p>${moBuildBox(cur)}`
+    : mo.phase === "jail" ? `<div class="pxbtn"><button class="win" data-mo="roll">Pasch würfeln (${mo.jt + 1}/3)</button><button data-mo="jpay" ${cur.money < 50 ? "disabled" : ""}>50 Gold zahlen</button></div><p class="pxkeys">${esc(cur.name)} sitzt in Stillwater Hold: freikaufen oder bis zu dreimal würfeln.</p>${moBuildBox(cur)}`
     : mo.phase === "end" ? `<div class="pxbtn">${mo.again ? `<button class="win" data-mo="roll">Pasch: nochmal würfeln</button>` : `<button class="win" data-mo="endturn">Zug beenden</button>`}</div><p class="pxkeys">${esc(cur.name)} kann noch bauen oder handeln.</p>${moBuildBox(cur)}`
     : `<div class="pxbtn"><button class="win" data-mo="roll" ${mo.phase !== "roll" ? "disabled" : ""}>Würfeln</button></div><p class="pxkeys">${esc(cur.name)} ist dran und kann am Handy würfeln.</p>${mo.phase === "roll" ? moBuildBox(cur) : ""}`;
   return `<div class="hrw">${head}
@@ -2216,7 +2230,7 @@ function monoBoard() {
         <div class="m3hud">${mo.phase === "over" ? "Spiel vorbei" : `<span style="background:${cur.color}"></span>${esc(cur.name)} ist am Zug`}</div>
         ${mo.card ? `<div class="mcard m3card"><b>${esc(mo.card.k)}</b>${esc(mo.card.txt)}</div>` : ""}
         <p class="m3tip">Ziehen zum Drehen</p></div>` : `<div class="mboard">${MF.map((f, i) => moCell(i)).join("")}
-        <div class="mcenter"><div class="mtitle">NORWEGEN<br>TYCOON</div>
+        <div class="mcenter"><div class="mtitle">RUNETERRA<br>TYCOON</div>
           <div class="mdice" id="moDice">${dieHTML(mo.dice[0])}${dieHTML(mo.dice[1])}</div>
           <div class="mturn">${mo.phase === "over" ? "Spiel vorbei" : `<span style="background:${cur.color}"></span>${esc(cur.name)} ist am Zug`}</div>
           ${mo.card ? `<div class="mcard"><b>${esc(mo.card.k)}</b>${esc(mo.card.txt)}</div>` : ""}
@@ -2225,7 +2239,7 @@ function monoBoard() {
       <div class="mside">
         ${act}
         <div class="mplayers">${mo.pl.map(p => { const n = MF.filter((f, i) => mo.own[i] === p.pid).length;
-          return `<div class="mpl ${p === cur && mo.phase !== "over" ? "cur" : ""} ${p.out ? "out" : ""}"><i style="background:${p.color}"></i><span>${esc(p.name)}${p.jail ? " · im Gefängnis" : ""}${mo.debt && mo.debt.pid === p.pid ? " · in Schulden" : ""}</span><b>${p.out ? "pleite" : kr(p.money)}</b>
+          return `<div class="mpl ${p === cur && mo.phase !== "over" ? "cur" : ""} ${p.out ? "out" : ""}"><i style="background:${p.color}"></i><span>${esc(p.name)}${p.jail ? " · in Stillwater Hold" : ""}${mo.debt && mo.debt.pid === p.pid ? " · in Schulden" : ""}</span><b>${p.out ? "pleite" : kr(p.money)}</b>
             <div class="mprops">${MF.map((f, i) => mo.own[i] === p.pid ? `<em style="background:${f.t === "prop" ? MGRP[f.g][1] : "#cfd6de"}" title="${esc(f.n)}${mo.h[i] ? " · " + bldName(mo.h[i]) : ""}">${mo.h[i] ? (mo.h[i] === 5 ? "H" : mo.h[i]) : ""}</em>` : "").join("")}</div><small>${n} Besitz · Vermögen ${kr(moWorth(p))}</small></div>`; }).join("")}</div>
         <ol class="hlog">${mo.log.map(l => `<li>${esc(l)}</li>`).join("")}</ol>
         ${mo.phase !== "over" ? `<div class="pxbtn"><button data-mo="end">Spiel beenden und werten</button></div>` : miniResult("mono", "Plätze aus dem Spiel übernehmen", true)}
@@ -2476,9 +2490,9 @@ function padRender2(el, p) {
     if (!myPh) { if (padS.tr && padS.tr.step !== "sent") padS.tr = null; padS.bd = false; }
     if (d.ph !== "trade" && padS.tr && padS.tr.step === "sent") padS.tr = null;
     key += `|${d.ph}|${d.turn}|${money}|${b ? b.n : ""}|${d.last}|${JSON.stringify(padS.tr)}|${JSON.stringify(tr)}|${JSON.stringify(d.own)}|${JSON.stringify(hh)}|${d.jt}|${d.again}|${d.debt}|${padS.bd}`;
-    const top = `<div class="mmoney"><span>Kontostand</span><b>${money == null ? "–" : (d.out || []).includes(me) ? "pleite" : kr(money)}</b><small>${d.props && d.props[me] != null ? `${d.props[me]} Besitz` : "Du spielst nicht mit"}${inJail ? " · im Gefängnis" : ""}</small></div>`;
+    const top = `<div class="mmoney"><span>Kontostand</span><b>${money == null ? "–" : (d.out || []).includes(me) ? "pleite" : kr(money)}</b><small>${d.props && d.props[me] != null ? `${d.props[me]} Besitz` : "Du spielst nicht mit"}${inJail ? " · in Stillwater Hold" : ""}</small></div>`;
     const fcol = i => MF[i].t === "prop" ? MGRP[MF[i].g][1] : "#cfd6de";
-    const card = i => `<span class="tcd" style="--c:${fcol(i)}"><canvas width="56" height="56" data-ic="${icFor(i)}" aria-hidden="true"></canvas><b>${esc(MF[i].n)}</b><small>${MF[i].t === "prop" ? esc(MGRP[MF[i].g][0]) : MF[i].t === "rail" ? "Bahnhof" : "Werk"} · ${kr(MF[i].p)}</small></span>`;
+    const card = i => `<span class="tcd" style="--c:${fcol(i)}"><canvas width="56" height="56" data-ic="${icFor(i)}" aria-hidden="true"></canvas><b>${esc(MF[i].n)}</b><small>${MF[i].t === "prop" ? esc(MGRP[MF[i].g][0]) : MF[i].t === "rail" ? "Lane" : "Monster"} · ${kr(MF[i].p)}</small></span>`;
     const others = Object.keys(d.money || {}).filter(pid => pid !== me && !(d.out || []).includes(pid));
     const extra = myPh ? `<div class="mextra">${others.length ? `<button class="mtrade" data-tr="start">Handeln</button>` : ""}${MF.some((f, i) => f.t === "prop" && own[i] === me && grpIdx(f.g).every(k => own[k] === me)) ? `<button class="mtrade" data-bd="open">Bauen</button>` : ""}</div>` : "";
     if (d.ph === "over") body = top + `<div class="kwait"><b>Spiel vorbei</b><span>${esc(d.last || "")}</span></div>`;
@@ -2508,8 +2522,8 @@ function padRender2(el, p) {
     }
     else if (b && d.ph === "buy") body = top + `<div class="mbuyp"><span class="mbar2" style="background:${esc(b.col)}"></span><small>${esc(b.c)}</small><b>${esc(b.n)}</b><span>${kr(b.p)}</span>
         <div class="mbtns"><button class="mb yes" data-mono="buy">KAUFEN</button><button class="mb no" data-mono="skip">Nicht kaufen</button></div></div>`;
-    else if (myTurn && d.ph === "jail") body = top + `<button class="mroll" data-mono="roll"><span>PASCH?</span><small>Gefängnis · Versuch ${(d.jt || 0) + 1} von 3</small></button>
-        <button class="mb yes mjpay" data-mono="jpay" ${money < 50 ? "disabled" : ""}>50 kr zahlen und frei</button>${extra}`;
+    else if (myTurn && d.ph === "jail") body = top + `<button class="mroll" data-mono="roll"><span>PASCH?</span><small>Stillwater Hold · Versuch ${(d.jt || 0) + 1} von 3</small></button>
+        <button class="mb yes mjpay" data-mono="jpay" ${money < 50 ? "disabled" : ""}>50 Gold zahlen und frei</button>${extra}`;
     else if (myTurn && d.ph === "end") body = top + (d.again ? `<button class="mroll" data-mono="roll"><span>NOCHMAL</span><small>Pasch! Du darfst nochmal würfeln</small></button>`
         : `<button class="mroll mend" data-mono="endturn"><span>ZUG BEENDEN</span><small>Vorher bauen oder handeln?</small></button>`) + extra;
     else if (myTurn && d.ph === "roll") body = top + `<button class="mroll" data-mono="roll"><span>WÜRFELN</span><small>Du bist dran!</small></button>${extra}`;
@@ -2537,7 +2551,7 @@ function padRender2(el, p) {
   if (key === padS.key && $("padInfo")) return;
   padS.key = key; el.dataset.mode = padS.mode;
   setTimeout(() => paintIcons(el), 0);
-  el.innerHTML = `<div class="padtop">${av(p)}<b>${esc(p.name)}</b><span id="padInfo">${esc(padS.err || (padS.via ? ({pixel: "Pixel-Quiz", horse: "Pferderennen", mono: "Norwegen-Tycoon", poker: "Poker"}[padS.mode]) : "Verbinde …"))}</span><button data-pad="change">Wechseln</button><button data-pad="exit">Zur Seite</button></div>
+  el.innerHTML = `<div class="padtop">${av(p)}<b>${esc(p.name)}</b><span id="padInfo">${esc(padS.err || (padS.via ? ({pixel: "Pixel-Quiz", horse: "Pferderennen", mono: "Runeterra-Tycoon", poker: "Poker"}[padS.mode]) : "Verbinde …"))}</span><button data-pad="change">Wechseln</button><button data-pad="exit">Zur Seite</button></div>
     <p class="padnet" id="padNet" title="Verbindung zum großen Bildschirm und Reaktionszeit der letzten Eingabe">${padNetHTML()}</p>
     <p class="padhint" id="padHint" ${!padS.err ? "hidden" : ""}>Das Handy kann nicht senden. Öffne den Link in einem Browser oder in der Claude-App, in dem du mit genau der E-Mail-Adresse bei claude.ai angemeldet bist, an die die Einladung ging.<br><small>${esc(padS.err || "")}</small></p>${body}`;
 }
@@ -2746,8 +2760,8 @@ function gamesBoard() {
       <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#cfe6d2"/><rect x="10" y="10" width="120" height="120" fill="#fff" stroke="#1b1320" stroke-width="2"/><rect x="34" y="34" width="72" height="72" fill="#cfe6d2" stroke="#1b1320" stroke-width="2"/>
         ${["#955436", "#aae0fa", "#d93a96", "#f7941d", "#ed1b24", "#fef200", "#1fb25a", "#0072bb"].map((c, i) => `<rect x="${i < 4 ? 34 + i * 18 : 106 - 6}" y="${i < 4 ? 106 : 34 + (i - 4) * 18}" width="${i < 4 ? 18 : 6}" height="${i < 4 ? 6 : 18}" fill="${c}"/>`).join("")}
         <rect x="52" y="58" width="16" height="16" rx="3" fill="#fff" stroke="#1b1320"/><circle cx="60" cy="66" r="2" fill="#1b1320"/><rect x="72" y="64" width="16" height="16" rx="3" fill="#fff" stroke="#1b1320"/><circle cx="76" cy="68" r="2" fill="#1b1320"/><circle cx="84" cy="76" r="2" fill="#1b1320"/></svg>
-        <div><h3>Norwegen-Tycoon</h3><p>Brettspiel um Städte und Sehenswürdigkeiten in Norwegen, von Bodø bis Oslo. Gewürfelt und gekauft wird per Handy.</p>
-        <p class="meta2">2–8 Spieler · 1.500 kr Startkapital · Handy als Controller</p><button class="win" data-px="mono">Spielen</button></div></article>
+        <div><h3>Runeterra-Tycoon</h3><p>Brettspiel um die Regionen von Runeterra aus League of Legends, von Bandle City bis Demacia. Gewürfelt und gekauft wird per Handy.</p>
+        <p class="meta2">2–8 Spieler · 1.500 Gold Startkapital · Handy als Controller</p><button class="win" data-px="mono">Spielen</button></div></article>
       <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#2b1d14"/><ellipse cx="70" cy="74" rx="60" ry="40" fill="#5a3418"/><ellipse cx="70" cy="74" rx="52" ry="33" fill="#1f7a3f"/>
         <rect x="38" y="58" width="18" height="25" rx="3" fill="#fff"/><text x="47" y="75" font-size="13" text-anchor="middle" fill="#d7263d" font-weight="800">A</text><rect x="60" y="58" width="18" height="25" rx="3" fill="#fff"/><text x="69" y="75" font-size="13" text-anchor="middle" fill="#1b1320" font-weight="800">K</text>
         <rect x="82" y="58" width="18" height="25" rx="3" fill="#b51f33"/><circle cx="100" cy="94" r="7" fill="#d7263d"/><circle cx="100" cy="90" r="7" fill="#2463d6"/><circle cx="100" cy="86" r="7" fill="#ffc93c"/></svg>
@@ -2834,7 +2848,7 @@ function statusTick() {
   else if (pk.on) msg = {game: "poker", ph: "lobby"};
   else if (mo.on) { const cur = moCur(), b = mo.buy;
     msg = {game: "mono", ph: mo.phase, turn: cur ? cur.pid : null, money: Object.fromEntries(mo.pl.map(p => [p.pid, p.money])), out: mo.pl.filter(p => p.out).map(p => p.pid), jail: mo.pl.filter(p => p.jail).map(p => p.pid),
-      buy: b ? {pid: b.pid, n: MF[b.i].n, c: MF[b.i].t === "prop" ? MGRP[MF[b.i].g][0] : MF[b.i].t === "rail" ? "Bahnhof" : "Werk", col: MF[b.i].t === "prop" ? MGRP[MF[b.i].g][1] : "#cfd6de", p: MF[b.i].p} : null,
+      buy: b ? {pid: b.pid, n: MF[b.i].n, c: MF[b.i].t === "prop" ? MGRP[MF[b.i].g][0] : MF[b.i].t === "rail" ? "Lane" : "Monster", col: MF[b.i].t === "prop" ? MGRP[MF[b.i].g][1] : "#cfd6de", p: MF[b.i].p} : null,
       last: mo.log[0] || "", dice: mo.dice, names: Object.fromEntries(mo.pl.map(p => [p.pid, p.name])), own: mo.own,
       trade: mo.trade ? {...mo.trade, n: MF[mo.trade.i].n} : null, h: mo.h, jt: mo.jt, again: mo.again, debt: mo.debt ? mo.debt.pid : null,
       props: Object.fromEntries(mo.pl.map(p => [p.pid, MF.map((f, i) => mo.own[i] === p.pid ? i : -1).filter(i => i >= 0).length]))}; }
@@ -3033,7 +3047,7 @@ window.addEventListener("hashchange", () => { if (location.hash === "#lenkrad") 
 let joinDismissed = false;
 if (!PAD) getRoom().then(room => { if (!room) return; try { room.on("race", d => {
   d = unwrap(d); if (PAD || joinDismissed || !d || mg.on || hr.on || rc.on || dg.on || mo.on || pk.on) return;
-  const names = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+  const names = {pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Runeterra-Tycoon", poker: "Poker"};
   $("joinTxt").textContent = `Am Computer läuft gerade ${names[d.game] || "Autorennen"}.`; $("joinBar").hidden = false; }); } catch (e) {} });
 
 // ---------- Kings Cup (Trinkspiel): 52 verdeckte Karten liegen zufällig um den Becher ----------
@@ -3247,7 +3261,7 @@ $("board").addEventListener("click", e => { const b = e.target.closest("[data-ad
 // and, for Autorennen and Todesrollen, the positions ten times a second; watchers draw them with the same code.
 const W = {me: Math.random().toString(36).slice(2, 9), host: null, open: false, sent: "", sentAt: 0, cvSent: [], hostOn: false,
   html: "", g: null, st: null, prev: null, raf: 0, seen: {}, dismissed: {}, lastG: {}, cvPics: {}};
-const GNAMES = {auf: "Aufdecken", kings: "Kings Cup", pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Norwegen-Tycoon", poker: "Poker"};
+const GNAMES = {auf: "Aufdecken", kings: "Kings Cup", pixel: "Pixel-Quiz", horse: "Pferderennen", race: "Autorennen", roll: "Todesrollen", mono: "Runeterra-Tycoon", poker: "Poker"};
 const curGame = () => ad.on ? "auf" : kc.on ? "kings" : rc.on ? "race" : dg.on ? "roll" : hr.on ? "horse" : mo.on ? "mono" : pk.on ? "poker" : mg.on ? "pixel" : null;
 const r1 = v => Math.round(v * 10) / 10;
 function wEmit(ev, d) { if (!W.room) return; try { const p = W.room.emit(ev, d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
