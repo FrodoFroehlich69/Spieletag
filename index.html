@@ -1442,31 +1442,37 @@ let PAD = location.hash === "#lenkrad";
 function enterPad() { if (PAD) return; PAD = true; $("joinBar").hidden = true; padInit(); render(); window.scrollTo(0, 0); }
 function leavePad() { PAD = false; document.body.classList.remove("padmode"); clearInterval(padS.timer); history.replaceState(null, "", "#uebersicht"); location.reload(); }
 const PAD_URL = (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/4m9MN4tygETMh2nREiMJDa") + "#lenkrad";
-const TW = 1000, TH = 620, RW = 1400, RH = 860, TRW = 112, LAPS = 2, NS = 600;
-// Figure-8 centre line: two loops joined by straights that cross in the middle.
-// Start/finish is at the bottom of the left loop; evenly resampled to NS points.
-const RC_LOOPS = [[400, 430], [1000, 430]], RC_R = 240;
+const TW = 1000, TH = 620, CW = 1400, CH = 860, TRW = 112, LAPS = 3, NS = 1800;
+// Grand-prix circuit loosely inspired by Suzuka: a long figure 8 with a bridge, esses, a hairpin,
+// a long left-hand curve, a back straight, a fast kink and a chicane before the finish straight.
+// Smoothed with a closed Catmull-Rom spline, scaled to about 9 km "pixels" and resampled evenly.
+const RC_PTS = [[2200, 1600], [2450, 1600], [2750, 1540], [2870, 1350], [2760, 1180], [2880, 1020], [2760, 860], [2860, 700], [2800, 520], [2650, 420],
+  [2400, 380], [2150, 450], [1850, 700], [1600, 950], [1350, 1200], [1100, 1450], [850, 1560], [620, 1480], [520, 1250], [400, 1000], [380, 750], [480, 520],
+  [700, 380], [1000, 320], [1250, 380], [1420, 560], [1600, 950], [1760, 1230], [1700, 1380], [1820, 1480], [1950, 1600]];
 const TRACK = (() => {
-  const [L, R] = RC_LOOPS, r = RC_R, O = [700, 430], d = R[0] - O[0], tl = Math.sqrt(d * d - r * r), ph = Math.asin(r / d), raw = [];
-  const arc = (c, a0, a1) => { const n = Math.ceil(Math.abs(a1 - a0) * r / 3); for (let k = 0; k < n; k++) { const a = a0 + (a1 - a0) * k / n; raw.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } };
-  const line = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); for (let k = 0; k < n; k++) raw.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); };
-  const tp = s => [O[0] + tl * Math.cos(ph), O[1] + s * tl * Math.sin(ph)], tq = s => [O[0] - tl * Math.cos(ph), O[1] + s * tl * Math.sin(ph)];
-  const aL = Math.PI / 2 - ph; // angle of the tangent points seen from each loop centre
-  arc(L, Math.PI / 2, 2 * Math.PI - aL); line(tq(-1), tp(1)); arc(R, Math.PI - aL, -Math.PI + aL); line(tp(-1), tq(1)); arc(L, aL, Math.PI / 2);
+  const P = RC_PTS, n = P.length, raw = [];
+  for (let i = 0; i < n; i++) { const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    for (let k = 0; k < 24; k++) { const u = k / 24, u2 = u * u, u3 = u2 * u;
+      raw.push([0, 1].map(d => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u3))); } }
   const len = [0]; for (let k = 1; k <= raw.length; k++) { const p = raw[k - 1], q = raw[k % raw.length]; len.push(len[k - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
-  const total = len[raw.length], out = []; let j = 0;
-  for (let i = 0; i < NS; i++) { const s = i / NS * total; while (len[j + 1] < s) j++; const p = raw[j], q = raw[(j + 1) % raw.length], f = (s - len[j]) / ((len[j + 1] - len[j]) || 1); out.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); }
-  return out;
+  const total = len[raw.length], sc = 9000 / total, out = []; let j = 0;
+  for (let i = 0; i < NS; i++) { const s = i / NS * total; while (len[j + 1] < s) j++; const p = raw[j], q = raw[(j + 1) % raw.length], f = (s - len[j]) / ((len[j + 1] - len[j]) || 1); out.push([(p[0] + (q[0] - p[0]) * f) * sc, (p[1] + (q[1] - p[1]) * f) * sc]); }
+  const mx = Math.min(...out.map(p => p[0])) - 180, my = Math.min(...out.map(p => p[1])) - 180;
+  return out.map(([a, b]) => [a - mx, b - my]);
 })();
-// Four gates every car must pass in order before the finish line counts a lap (two on each loop)
-const GATES = [0.17, 0.5, 0.68, 0.95].map(f => Math.round(f * NS));
-const KEYS = {arrows: {l: "ArrowLeft", r: "ArrowRight", g: "ArrowUp", it: "ArrowDown", label: "Pfeiltasten"}, wasd: {l: "a", r: "d", g: "w", it: "s", label: "A / D / W / S"}};
+const RW = Math.ceil(Math.max(...TRACK.map(p => p[0])) + 180), RH = Math.ceil(Math.max(...TRACK.map(p => p[1])) + 180);
+// Where the track passes over itself (the bridge): later part of the lap drawn on top
+const RC_BRIDGE = (() => { let best = null, bd = 1e9;
+  for (let i = 0; i < NS; i += 2) for (let k = i + NS / 6; k < NS - NS / 6 + i && k < NS; k += 2) { const d = Math.hypot(TRACK[i][0] - TRACK[k][0], TRACK[i][1] - TRACK[k][1]); if (d < bd) { bd = d; best = [i, k]; } }
+  return best; })();
+// Four gates every car must pass in order before the finish line counts a lap
+const GATES = [0.2, 0.42, 0.63, 0.84].map(f => Math.round(f * NS));const KEYS = {arrows: {l: "ArrowLeft", r: "ArrowRight", g: "ArrowUp", it: "ArrowDown", label: "Pfeiltasten"}, wasd: {l: "a", r: "d", g: "w", it: "s", label: "A / D / W / S"}};
 const rc = {on: false, phase: "lobby", cars: [], inputs: {}, kb: {}, keys: {}, kbIt: {}, countAt: 0, startAt: 0, places: null, raf: 0, room: null, lastEmit: 0, boxes: [], objs: []};
 // Item boxes: rows of three across the track; driving through one gives a random item
 const ITEMS = {banana: {n: "Bananenschale", e: "🍌"}, boost: {n: "Turbo-Pilz", e: "🍄"}, red: {n: "Roter Verfolger", e: "🔴"}, blue: {n: "Blauer Jäger", e: "🔵"}, rocket: {n: "Rakete", e: "🚀"}};
 function rcMakeBoxes() {
   const out = [];
-  for (const f of [0.1, 0.27, 0.55, 0.74]) { const i = Math.round(f * NS), [ax, ay] = TRACK[i], [bx, by] = TRACK[(i + 1) % NS], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l;
+  for (const f of [0.08, 0.3, 0.52, 0.73, 0.92]) { const i = Math.round(f * NS), [ax, ay] = TRACK[i], [bx, by] = TRACK[(i + 1) % NS], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l;
     for (const o of [-34, 0, 34]) out.push({x: ax + nx * o, y: ay + ny * o, t: 0}); }
   return out;
 }
@@ -1583,7 +1589,7 @@ function raceBoard() {
         <p class="err" id="rcErr"></p></div>
     </div></div>`;
   return `<div class="hrw">${head}
-    <div class="rcwrap"><canvas id="rcCv" width="${RW}" height="${RH}" aria-label="Achter-Strecke mit vier Toren und Item-Boxen"></canvas></div>
+    <div class="rcwrap"><canvas id="rcCv" width="${CW}" height="${CH}" aria-label="Grand-Prix-Strecke mit vier Toren und Item-Boxen"></canvas></div>
     ${rc.phase === "done" ? `<div class="pxbtn" style="margin-top:12px"><button class="win" data-rc="again">Neues Rennen</button></div>${miniResult("race", "Plätze aus dem Rennen übernehmen", true)}` : `<div class="pxbtn" style="margin-top:12px"><button data-rc="abort">Rennen abbrechen</button></div>`}</div>`;
 }
 function rcLobbyRows() {
@@ -1605,7 +1611,7 @@ function rcStart() {
     const side = (k % 2 ? 1 : -1) * 18, p = S.players.find(x => x.id === pid);
     return {pid, name: p.name, color: pcol(p), x: TRACK[i][0] - ny / len * side, y: TRACK[i][1] + nx / len * side, a: Math.atan2(ny, nx), v: 0, sv: 0, idx: i, prog: -back, lap: 0, cp: 0, fin: null, off: false, g: 0, eng: null, item: null, lastIt: null, spin: 0, boost: 0, rocket: 0};
   });
-  rc.phase = "count"; rc.countAt = performance.now(); rc.places = null; rc.beeped = -1; rc.boxes = rcMakeBoxes(); rc.objs = [];
+  rc.phase = "count"; rc.countAt = performance.now(); rc.places = null; rc.beeped = -1; rc.boxes = rcMakeBoxes(); rc.objs = []; rc.cam = null;
   auStop(); render(); rcLoop();
 }
 function rcInput(c) {
@@ -1657,7 +1663,8 @@ function rcStep(dt, now) {
   if (rc.phase === "race") rcObjects(dt);
   for (let a = 0; a < rc.cars.length; a++) for (let b = a + 1; b < rc.cars.length; b++) {
     const A = rc.cars[a], B = rc.cars[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-    if (d > 0 && d < 28) { const push = (28 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * push; A.y -= uy * push; B.x += ux * push; B.y += uy * push; A.v *= 0.97; B.v *= 0.97; }
+    let di = Math.abs(A.idx - B.idx); di = Math.min(di, NS - di);
+    if (d > 0 && d < 28 && di < 80) { const push = (28 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * push; A.y -= uy * push; B.x += ux * push; B.y += uy * push; A.v *= 0.97; B.v *= 0.97; }
   }
   rcEngines();
 }
@@ -1690,34 +1697,58 @@ function rcFinish() {
   render(); rcLoopDrawOnce();
 }
 function rcLoopDrawOnce() { requestAnimationFrame(now => rcDraw(now)); }
+function rcCam(now) {
+  const full = Math.min(CW / RW, CH / RH), cam = rc.cam || (rc.cam = {x: RW / 2, y: RH / 2, z: full, t: now});
+  const dt = Math.min(0.1, Math.max(0, (now - cam.t) / 1000)); cam.t = now;
+  const live = rc.cars.filter(c => rc.phase !== "race" || c.fin == null), pts = live.length ? live : [];
+  let tx = RW / 2, ty = RH / 2, tz = full;
+  if (pts.length && rc.phase !== "done" && rc.phase !== "lobby") {
+    const xs = pts.map(c => c.x), ys = pts.map(c => c.y), x0 = Math.min(...xs) - 340, x1 = Math.max(...xs) + 340, y0 = Math.min(...ys) - 260, y1 = Math.max(...ys) + 260;
+    tz = Math.max(full, Math.min(1.05, CW / (x1 - x0), CH / (y1 - y0))); tx = (x0 + x1) / 2; ty = (y0 + y1) / 2;
+  }
+  const k = Math.min(1, 2.5 * dt); cam.z += (tz - cam.z) * k; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  const hw = CW / 2 / cam.z, hh = CH / 2 / cam.z;
+  cam.x = RW <= hw * 2 ? RW / 2 : Math.max(hw, Math.min(RW - hw, cam.x)); cam.y = RH <= hh * 2 ? RH / 2 : Math.max(hh, Math.min(RH - hh, cam.y));
+  return cam;
+}
+const RC_TREES = Array.from({length: 420}, (_, i) => [(i * 7919) % RW, (i * 4793 + (i * i) % 997) % RH, 18 + (i % 7) * 6]).filter(([a, b]) => !TRACK.some(([p, q], j) => j % 6 === 0 && Math.hypot(p - a, q - b) < TRW + 30));
 function rcDraw(now) {
   const cv = $("rcCv"); if (!cv) return;
-  const x = cv.getContext("2d");
+  const x = cv.getContext("2d"), cam = rcCam(now);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#3f7a30"; x.fillRect(0, 0, CW, CH);
+  x.setTransform(cam.z, 0, 0, cam.z, CW / 2 - cam.x * cam.z, CH / 2 - cam.y * cam.z);
   x.fillStyle = "#4f8f3a"; x.fillRect(0, 0, RW, RH);
-  for (let i = 0; i < 60; i++) { x.fillStyle = i % 2 ? "#5a9c43" : "#47833a"; x.beginPath(); x.arc((i * 137) % RW, (i * 71) % RH, 14 + (i % 5) * 4, 0, 7); x.fill(); }
-  const path = () => { x.beginPath(); TRACK.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
-  x.lineJoin = "round"; x.lineCap = "round";
-  path(); x.strokeStyle = "#fff"; x.lineWidth = TRW + 14; x.stroke();
-  path(); x.strokeStyle = "#d7263d"; x.setLineDash([18, 18]); x.stroke(); x.setLineDash([]);
-  path(); x.strokeStyle = "#55505c"; x.lineWidth = TRW; x.stroke();
-  path(); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.setLineDash([22, 20]); x.stroke(); x.setLineDash([]);
-  // Gates: numbered arches across the track
+  for (const [a, b, r] of RC_TREES) { x.fillStyle = r % 12 ? "#3d7a2e" : "#5a9c43"; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
+  const path = (i0 = 0, i1 = NS) => { x.beginPath(); for (let i = i0; i <= i1; i++) { const [a, b] = TRACK[(i + NS) % NS]; i === i0 ? x.moveTo(a, b) : x.lineTo(a, b); } if (i1 - i0 >= NS) x.closePath(); };
+  const road = (i0, i1) => {
+    path(i0, i1); x.strokeStyle = "#fff"; x.lineWidth = TRW + 14; x.stroke();
+    path(i0, i1); x.strokeStyle = "#d7263d"; x.setLineDash([18, 18]); x.stroke(); x.setLineDash([]);
+    path(i0, i1); x.strokeStyle = "#55505c"; x.lineWidth = TRW; x.stroke();
+    path(i0, i1); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.setLineDash([22, 20]); x.stroke(); x.setLineDash([]); };
+  x.lineJoin = "round"; x.lineCap = "butt";
+  road(0, NS);
+  // Bridge: the later part of the lap passes over the earlier one
+  if (RC_BRIDGE) { const b = RC_BRIDGE[1];
+    path(b - 45, b + 45); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = TRW + 44; x.stroke();
+    path(b - 40, b + 40); x.strokeStyle = "#8d8f96"; x.lineWidth = TRW + 30; x.stroke();
+    road(b - 40, b + 40); }
+  // Gates: numbered arches across the track, number on the outside of the curve
   GATES.forEach((gi, k) => {
     const [gx, gy] = TRACK[gi], [hx, hy] = TRACK[(gi + 1) % NS], an = Math.atan2(hy - gy, hx - gx), w = TRW / 2 + 8;
     x.save(); x.translate(gx, gy); x.rotate(an);
     x.fillStyle = "rgba(255,201,60,.28)"; x.fillRect(-4, -w, 8, w * 2);
     x.fillStyle = "#ffc93c"; x.fillRect(-3, -w - 6, 6, 10); x.fillRect(-3, w - 4, 6, 10);
     x.restore();
-    const lc = RC_LOOPS[gx < 700 ? 0 : 1], ux = gx - lc[0], uy = gy - lc[1], ul = Math.hypot(ux, uy) || 1, lx = gx + ux / ul * (w + 22), ly = gy + uy / ul * (w + 22);
-    x.fillStyle = "#ffc93c"; x.beginPath(); x.arc(lx, ly, 15, 0, 7); x.fill();
-    x.fillStyle = "#2b1d3a"; x.font = "bold 18px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(String(k + 1), lx, ly + 6);
+    const [ax, ay] = TRACK[(gi - 12 + NS) % NS], [cx, cy] = TRACK[(gi + 12) % NS], cr = (gx - ax) * (cy - gy) - (gy - ay) * (cx - gx), tl = Math.hypot(cx - ax, cy - ay) || 1, side = cr > 0 ? -1 : 1;
+    const lx = gx + (-(cy - ay) / tl) * side * (w + 24), ly = gy + ((cx - ax) / tl) * side * (w + 24);
+    x.fillStyle = "#ffc93c"; x.beginPath(); x.arc(lx, ly, 17, 0, 7); x.fill();
+    x.fillStyle = "#2b1d3a"; x.font = "bold 20px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(String(k + 1), lx, ly + 7);
   });
   // Start/finish line across the track at index 0
   const [sx, sy] = TRACK[0], [tx, ty] = TRACK[1], ang = Math.atan2(ty - sy, tx - sx);
   x.save(); x.translate(sx, sy); x.rotate(ang);
   for (let r = 0; r < 2; r++) for (let k = -5; k < 5; k++) { x.fillStyle = (r + k) % 2 ? "#fff" : "#1b1320"; x.fillRect(r * 8 - 8, k * TRW / 10, 8, TRW / 10); }
-  x.restore();
-  const t = now / 1000;
+  x.restore();  const t = now / 1000;
   // Item boxes: glowing, slowly turning cubes with a question mark
   for (const b of rc.boxes || []) { if (b.t > 0) continue;
     x.save(); x.translate(b.x, b.y); x.rotate(Math.sin(t * 2 + b.x) * 0.5); const s = 13 + Math.sin(t * 4 + b.y) * 1.5;
@@ -1752,16 +1783,22 @@ function rcDraw(now) {
     x.font = "bold 15px Nunito, sans-serif"; x.textAlign = "center"; x.lineWidth = 4; x.strokeStyle = "rgba(0,0,0,.55)";
     const lbl = `${order.indexOf(c) + 1}. ${c.name}${c.fin != null ? " ✓" : ""}${c.item && ITEMS[c.item] ? " " + ITEMS[c.item].e : ""}`; x.strokeText(lbl, c.x, c.y - 22); x.fillStyle = "#fff"; x.fillText(lbl, c.x, c.y - 22);
   }
-  // Standings panel
+  // Screen overlay: mini map, standings, countdown
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  { const mw = 250, m = mw / RW, mh = RH * m, ox = CW - mw - 14, oy = CH - mh - 14;
+    x.fillStyle = "rgba(27,19,32,.7)"; x.beginPath(); x.roundRect ? x.roundRect(ox - 8, oy - 8, mw + 16, mh + 16, 10) : x.rect(ox - 8, oy - 8, mw + 16, mh + 16); x.fill();
+    x.beginPath(); TRACK.forEach(([a, b], i) => i ? x.lineTo(ox + a * m, oy + b * m) : x.moveTo(ox + a * m, oy + b * m)); x.closePath(); x.strokeStyle = "#cfc6d8"; x.lineWidth = 4; x.lineJoin = "round"; x.stroke();
+    const [fx, fy] = TRACK[0]; x.fillStyle = "#fff"; x.fillRect(ox + fx * m - 2, oy + fy * m - 6, 4, 12);
+    for (const c of rc.cars) { x.fillStyle = c.color; x.beginPath(); x.arc(ox + c.x * m, oy + c.y * m, 5, 0, 7); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke(); } }
   x.fillStyle = "rgba(27,19,32,.78)"; x.beginPath(); x.roundRect ? x.roundRect(12, 12, 230, 34 + order.length * 24, 12) : x.rect(12, 12, 230, 34 + order.length * 24); x.fill();
   x.textAlign = "left"; x.font = "bold 15px Nunito, sans-serif"; x.fillStyle = "#ffc93c"; x.fillText(rc.phase === "done" ? "Ergebnis" : `Runde ${Math.min(LAPS, (order[0]?.lap || 0) + 1)} von ${LAPS}`, 24, 36);
   order.forEach((c, i) => { x.fillStyle = c.color; x.fillRect(24, 50 + i * 24, 10, 10); x.fillStyle = "#fff";
     x.fillText(`${i + 1}. ${c.name}`.slice(0, 16) + (c.item && ITEMS[c.item] ? " " + ITEMS[c.item].e : ""), 42, 60 + i * 24);
     x.textAlign = "right"; x.fillText(c.fin != null ? `${(c.fin / 1000).toFixed(1)} s` : `R${Math.min(LAPS, c.lap + 1)} · ${c.cp >= GATES.length ? "Ziel" : "Tor " + (c.cp + 1)}`, 232, 60 + i * 24); x.textAlign = "left"; });
   if (rc.phase === "count") { const k = 3 - Math.floor((now - rc.countAt) / 1000);
-    x.fillStyle = "rgba(27,19,32,.55)"; x.fillRect(0, 0, RW, RH); x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 150px 'Lilita One', Impact, sans-serif"; x.fillText(k > 0 ? k : "Los!", RW / 2, RH / 2 + 50); }
-  if (rc.phase === "race" && now - rc.startAt < 700) { x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 120px 'Lilita One', Impact, sans-serif"; x.globalAlpha = 1 - (now - rc.startAt) / 700; x.fillText("Los!", RW / 2, RH / 2 + 40); x.globalAlpha = 1; }
-  if (rc.phase === "done" && order[0]) { x.fillStyle = "rgba(27,19,32,.6)"; x.fillRect(0, RH / 2 - 70, RW, 120); x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 64px 'Lilita One', Impact, sans-serif"; x.fillText(`${order[0].name} gewinnt!`, RW / 2, RH / 2 + 12); }
+    x.fillStyle = "rgba(27,19,32,.55)"; x.fillRect(0, 0, CW, CH); x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 150px 'Lilita One', Impact, sans-serif"; x.fillText(k > 0 ? k : "Los!", CW / 2, CH / 2 + 50); }
+  if (rc.phase === "race" && now - rc.startAt < 700) { x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 120px 'Lilita One', Impact, sans-serif"; x.globalAlpha = 1 - (now - rc.startAt) / 700; x.fillText("Los!", CW / 2, CH / 2 + 40); x.globalAlpha = 1; }
+  if (rc.phase === "done" && order[0]) { x.fillStyle = "rgba(27,19,32,.6)"; x.fillRect(0, CH / 2 - 70, CW, 120); x.fillStyle = "#ffc93c"; x.textAlign = "center"; x.font = "bold 64px 'Lilita One', Impact, sans-serif"; x.fillText(`${order[0].name} gewinnt!`, CW / 2, CH / 2 + 12); }
 }
 // Engine hum per car, plus start rev, brake screech and countdown beeps
 function rcEngines() {
@@ -2863,7 +2900,7 @@ function gamesBoard() {
         <div><h3>Pferderennen</h3><p>Setzt auf eines der vier Ass-Pferde. Jede gezogene Karte bringt ihr Pferd ein Feld weiter, an den Etappen geht es auch mal zurück.</p>
         <p class="meta2">52 Karten · 5 Etappen · mit Musik</p><button class="win" data-px="horse">Spielen</button></div></article>
       <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#4f8f3a"/><ellipse cx="70" cy="70" rx="50" ry="38" fill="none" stroke="#fff" stroke-width="22"/><ellipse cx="70" cy="70" rx="50" ry="38" fill="none" stroke="#55505c" stroke-width="16"/><circle cx="70" cy="32" r="5" fill="#ffc93c"/><circle cx="20" cy="70" r="5" fill="#ffc93c"/><circle cx="120" cy="70" r="5" fill="#ffc93c"/><rect x="100" y="44" width="16" height="9" rx="3" fill="#ffc93c"/><rect x="30" y="86" width="16" height="9" rx="3" fill="#3ad1ff"/></svg>
-        <div><h3>Autorennen</h3><p>Rennen auf einer großen Achter-Strecke mit vier Toren und Item-Boxen: Bananenschale, Turbo-Pilz, roter Verfolger, blauer Jäger und Rakete. Jeder scannt den QR-Code und steuert sein Auto mit dem Handy.</p>
+        <div><h3>Autorennen</h3><p>Drei Runden auf einer langen Grand-Prix-Strecke mit Brücke, angelehnt an Suzuka, mit vier Toren und Item-Boxen: Bananenschale, Turbo-Pilz, roter Verfolger, blauer Jäger und Rakete. Jeder scannt den QR-Code und steuert sein Auto mit dem Handy.</p>
         <p class="meta2">${LAPS} Runden · Handy als Controller · mit Sound</p><button class="win" data-px="race">Spielen</button></div></article>
       <article class="gc"><svg class="gthumb" viewBox="0 0 140 140" aria-hidden="true"><rect width="140" height="140" rx="14" fill="#4a1a22"/><rect width="34" height="140" fill="#ff8a1a"/><circle cx="14" cy="40" r="6" fill="#ffe08a"/><circle cx="20" cy="100" r="5" fill="#ffe08a"/>
         <rect x="34" y="96" width="106" height="8" fill="#6b5864"/><rect x="58" y="62" width="16" height="22" rx="5" fill="#3ad1ff"/><circle cx="66" cy="52" r="10" fill="#3ad1ff"/><rect x="58" y="84" width="6" height="12" fill="#2b2233"/><rect x="68" y="84" width="6" height="12" fill="#2b2233"/>
